@@ -1,32 +1,35 @@
 {# Path: simplectl/simplectl_server/templates/account.html #}
 {# Description: Render account profile details for Simplectl. #}
 {% extends "home.html" %}
+{% load static %}
 {% block title %}Account{% endblock %}
 
 {% block content %}
-<div class="mx-auto max-w-3xl space-y-6">
-  <section class="rounded-xl border border-white/10 bg-gray-800/70 p-6 shadow backdrop-blur">
+<div class="mx-auto max-w-4xl space-y-8"
+     data-account-root
+     data-success="{{ success_message|default:''|escape }}">
+  <section class="rounded-xl border border-white/10 bg-gray-900/70 p-6 shadow backdrop-blur">
     <div class="flex flex-wrap items-start justify-between gap-4">
       <div>
-        <h1 class="text-2xl font-semibold tracking-tight text-white">Account</h1>
+        <h1 class="text-2xl font-semibold tracking-tight text-gray-100">Account</h1>
         <p class="text-sm text-gray-400">Profile details for your Simplectl user.</p>
       </div>
     </div>
     <dl class="mt-6 grid gap-4 sm:grid-cols-2">
       <div class="rounded-lg border border-white/10 bg-white/5 p-4">
-        <dt class="text-xs uppercase tracking-wide text-gray-400">Username</dt>
-        <dd class="mt-1 text-sm font-medium text-white">{{ user.username }}</dd>
+        <dt class="text-xs uppercase tracking-[0.3em] text-gray-400">Username</dt>
+        <dd class="mt-1 text-sm font-medium text-gray-100">{{ user.username }}</dd>
       </div>
       <div class="rounded-lg border border-white/10 bg-white/5 p-4">
-        <dt class="text-xs uppercase tracking-wide text-gray-400">Email</dt>
-        <dd class="mt-1 text-sm font-medium text-white">{{ user.email|default:"Not set" }}</dd>
+        <dt class="text-xs uppercase tracking-[0.3em] text-gray-400">Email</dt>
+        <dd class="mt-1 text-sm font-medium text-gray-100">{{ user.email|default:"Not set" }}</dd>
       </div>
     </dl>
   </section>
-  <section class="rounded-xl border border-white/10 bg-gray-800/70 p-6 shadow backdrop-blur">
+  <section class="rounded-xl border border-white/10 bg-gray-900/70 p-6 shadow backdrop-blur">
     <div class="flex flex-wrap items-start justify-between gap-4">
       <div>
-        <h2 class="text-xl font-semibold tracking-tight text-white">Enrollment token</h2>
+        <h2 class="text-xl font-semibold tracking-tight text-gray-100">Enrollment token</h2>
         <p class="text-sm text-gray-400">
           Use this token to register new hosts. Rotate it if it ever leaks.
         </p>
@@ -34,26 +37,150 @@
       <form method="post" action="{% url 'rotate_enrollment_token' %}">
         {% csrf_token %}
         <button type="submit"
-                class="inline-flex items-center rounded-lg border border-white/10 bg-white/10 px-4 py-2 text-sm font-semibold text-gray-200 transition hover:bg-white/20 focus:outline-none focus-visible:ring-2 focus-visible:ring-green-500/60">
+                class="inline-flex items-center rounded-lg border border-white/10 bg-white/10 px-4 py-2 text-sm font-semibold text-gray-200 transition hover:bg-white/20 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/40">
           Rotate token
         </button>
       </form>
     </div>
     <div class="mt-6 rounded-lg border border-white/10 bg-gray-900/60 px-4 py-3">
-      <p class="text-xs uppercase tracking-wide text-gray-400">Enrollment token</p>
-      {% if token_value %}
-        <p class="mt-2 break-all font-mono text-sm text-green-200">{{ token_value }}</p>
-        <p class="mt-2 text-xs text-gray-400">Copy it now. It will not be shown again.</p>
-      {% else %}
-        <p class="mt-2 font-mono text-sm text-gray-200">{{ token_prefix }}******</p>
-      {% endif %}
+      <p class="text-xs uppercase tracking-[0.3em] text-gray-400">Enrollment token</p>
+      <p class="mt-2 break-all font-mono text-sm text-emerald-200">{{ token_value }}</p>
+      <p class="mt-2 text-xs text-gray-400">
+        Rotate this token if it ever leaks. New hosts must use the latest value.
+      </p>
     </div>
     <div class="mt-6 rounded-lg border border-white/10 bg-gray-900/60 px-4 py-3">
-      <p class="text-xs uppercase tracking-wide text-gray-400">Install command</p>
-      <p class="mt-2 break-all font-mono text-xs text-green-200">
-        curl https://simplectl.io/install.sh | bash "{{ token_value|default:'YOUR_TOKEN' }}"
+      <p class="text-xs uppercase tracking-[0.3em] text-gray-400">Install command</p>
+      <p class="mt-2 break-all font-mono text-xs text-emerald-200">
+        curl https://simplectl.io/install.sh | bash "{{ token_value }}"
       </p>
     </div>
   </section>
+  <section class="rounded-xl border border-white/10 bg-gray-900/70 p-6 shadow backdrop-blur">
+    <div class="flex flex-wrap items-start justify-between gap-4">
+      <div>
+        <h2 class="text-xl font-semibold tracking-tight text-gray-100">Account access</h2>
+        <p class="text-sm text-gray-400">Update your email and password.</p>
+      </div>
+    </div>
+    <div class="mt-6 grid items-stretch gap-6 lg:grid-cols-2">
+      <form method="post"
+            action="{% url 'update_email' %}"
+            class="flex h-full flex-col rounded-lg border border-white/10 bg-white/5 p-4 shadow"
+            data-testid="account-change-email-form">
+        {% csrf_token %}
+        {% if email_form.non_field_errors %}
+          {% include "components/error_alert.html" with messages=email_form.non_field_errors %}
+        {% endif %}
+        <div class="space-y-2">
+          <label class="block text-sm font-medium text-gray-400"
+                 for="{{ email_form.new_email.id_for_label }}">
+            {{ email_form.new_email.label }}
+          </label>
+          {{ email_form.new_email }}
+          {% if email_form.new_email.errors %}
+            {% include "components/error_alert.html" with messages=email_form.new_email.errors %}
+          {% endif %}
+        </div>
+        <div class="mt-auto flex justify-end pt-4">
+          <button type="submit"
+                  class="inline-flex items-center rounded-full border border-emerald-400/30 bg-emerald-500/15 px-4 py-2 text-xs font-semibold uppercase tracking-[0.2em] text-emerald-200 transition hover:border-emerald-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/40"
+                  data-testid="account-change-email-submit">
+            Update email
+          </button>
+        </div>
+      </form>
+      <form method="post"
+            action="{% url 'update_password' %}"
+            class="flex h-full flex-col rounded-lg border border-white/10 bg-white/5 p-4 shadow"
+            data-testid="account-change-password-form">
+        {% csrf_token %}
+        {% if password_form.non_field_errors %}
+          {% include "components/error_alert.html" with messages=password_form.non_field_errors %}
+        {% endif %}
+        <div class="grid gap-4">
+          <div class="space-y-2">
+            <label class="block text-sm font-medium text-gray-400"
+                   for="{{ password_form.current_password.id_for_label }}">
+              {{ password_form.current_password.label }}
+            </label>
+            {{ password_form.current_password }}
+            {% if password_form.current_password.errors %}
+              {% include "components/error_alert.html" with messages=password_form.current_password.errors %}
+            {% endif %}
+          </div>
+          <div class="space-y-2">
+            <label class="block text-sm font-medium text-gray-400"
+                   for="{{ password_form.new_password1.id_for_label }}">
+              {{ password_form.new_password1.label }}
+            </label>
+            {{ password_form.new_password1 }}
+            {% if password_form.new_password1.errors %}
+              {% include "components/error_alert.html" with messages=password_form.new_password1.errors %}
+            {% endif %}
+          </div>
+          <div class="space-y-2">
+            <label class="block text-sm font-medium text-gray-400"
+                   for="{{ password_form.new_password2.id_for_label }}">
+              {{ password_form.new_password2.label }}
+            </label>
+            {{ password_form.new_password2 }}
+            {% if password_form.new_password2.errors %}
+              {% include "components/error_alert.html" with messages=password_form.new_password2.errors %}
+            {% endif %}
+          </div>
+        </div>
+        <div class="mt-auto flex justify-end pt-4">
+          <button type="submit"
+                  class="inline-flex items-center rounded-full border border-emerald-400/30 bg-emerald-500/15 px-4 py-2 text-xs font-semibold uppercase tracking-[0.2em] text-emerald-200 transition hover:border-emerald-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/40"
+                  data-testid="account-change-password-submit">
+            Update password
+          </button>
+        </div>
+      </form>
+    </div>
+  </section>
+  <section class="rounded-xl border border-white/10 bg-gray-900/70 p-6 shadow backdrop-blur">
+    <div class="flex flex-wrap items-start justify-between gap-4">
+      <div>
+        <h2 class="text-xl font-semibold tracking-tight text-gray-100">Danger zone</h2>
+        <p class="text-sm text-gray-400">Delete your account and all associated hosts.</p>
+      </div>
+      <button type="button"
+              class="inline-flex items-center rounded-full border border-red-400/60 bg-red-500/10 px-4 py-2 text-xs font-semibold uppercase tracking-[0.2em] text-red-200 transition hover:border-red-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-red-400/30"
+              data-delete-account
+              data-testid="account-delete-trigger">
+        Delete account
+      </button>
+    </div>
+  </section>
+  <div id="deleteAccountPopup"
+       class="fixed inset-0 z-30 hidden items-center justify-center bg-black/70 px-4 py-6">
+    <div class="w-full max-w-md rounded-xl border border-white/10 bg-gray-900 p-6 text-gray-100 shadow-xl backdrop-blur">
+      <h3 class="text-lg font-semibold text-gray-100">Delete account</h3>
+      <p class="mt-2 text-sm text-gray-400">
+        This action is permanent. All hosts and audit logs tied to your account are removed.
+      </p>
+      <form method="post" action="{% url 'delete_account' %}" class="mt-6 flex justify-end gap-3">
+        {% csrf_token %}
+        <button type="button"
+                class="inline-flex items-center rounded-full border border-white/10 bg-gray-900/70 px-4 py-2 text-xs font-semibold uppercase tracking-[0.2em] text-gray-200 transition hover:border-white/30 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/40"
+                data-cancel-delete
+                data-testid="account-delete-cancel">
+          Cancel
+        </button>
+        <button type="submit"
+                class="inline-flex items-center rounded-full border border-red-400/60 bg-red-500/10 px-4 py-2 text-xs font-semibold uppercase tracking-[0.2em] text-red-200 transition hover:border-red-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-red-400/30"
+                data-testid="account-delete-confirm">
+          Delete account
+        </button>
+      </form>
+    </div>
+  </div>
 </div>
+{% endblock %}
+
+{% block scripts %}
+  {{ block.super }}
+  <script src="{% static 'scripts/account.js' %}"></script>
 {% endblock %}

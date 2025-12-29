@@ -11,7 +11,7 @@ function showSuccessPopup(message) {
     popup.className = 'fixed inset-0 z-30 flex items-center justify-center bg-black/60';
 
     const innerPopup = document.createElement('div');
-    innerPopup.className = 'w-full max-w-md rounded-xl border border-white/10 bg-gray-800/95 p-6 text-white shadow-xl backdrop-blur';
+    innerPopup.className = 'w-full max-w-md rounded-xl border border-white/10 bg-gray-900 p-6 text-gray-100 shadow-xl backdrop-blur';
 
     const messageParagraph = document.createElement('p');
     messageParagraph.className = 'text-sm text-gray-200';
@@ -22,7 +22,7 @@ function showSuccessPopup(message) {
     buttonContainer.className = 'mt-6 flex justify-end';
 
     const okButton = document.createElement('button');
-    okButton.className = 'inline-flex items-center rounded-lg border border-white/10 bg-green-600/20 px-4 py-2 text-sm font-semibold text-green-200 transition hover:bg-green-600/30 focus:outline-none focus-visible:ring-2 focus-visible:ring-green-500/60';
+    okButton.className = 'inline-flex items-center rounded-lg border border-white/10 bg-emerald-500/15 px-4 py-2 text-sm font-semibold text-emerald-200 transition hover:bg-emerald-500/25 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/40';
     okButton.textContent = 'OK';
     okButton.setAttribute('data-testid', 'account-success-popup-ok');
     okButton.addEventListener('click', () => popup.remove());

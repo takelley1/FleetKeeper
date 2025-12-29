@@ -13,6 +13,7 @@ from django.http import Http404
 from django.urls import reverse
 from django.views.generic import CreateView, DeleteView, ListView, UpdateView
 
+from simplectl_server.services import enrollment_tokens
 from simplectl_server.utils import (
     get_model_form_config,
     get_object_pretty_name,
@@ -178,6 +179,13 @@ class ObjectListView(ObjectViewMixin, ListView):
                 "detail_url_name": table_config.get("detail_url_name"),
             },
         )
+        if model_type == "host":
+            token_record = enrollment_tokens.get_or_create_enrollment_token(
+                user=self.request.user
+            )
+            context["install_command"] = (
+                f'curl https://simplectl.io/install.sh | bash "{token_record.token_value}"'
+            )
         context.setdefault("output", context.get("object_list", []))
         return context
 

@@ -186,6 +186,7 @@ class EnrollmentToken(models.Model):
     )
     created_at = models.DateTimeField(auto_now_add=True, editable=False)
     last_used_at = models.DateTimeField(blank=True, null=True)
+    token_value = models.CharField(max_length=128, editable=False)
     token_hash = models.CharField(max_length=64)
     token_prefix = models.CharField(max_length=12)
 

@@ -139,7 +139,10 @@ class FormTests(TestCase):
         form = forms.HostForm()
 
         for field in form.fields.values():
-            self.assertIn("bg-gray-700", field.widget.attrs.get("class", ""))
+            self.assertIn(
+                "bg-gray-900/60",
+                field.widget.attrs.get("class", ""),
+            )
 
     def test_host_command_form_requires_command(self) -> None:
         """Require a command for host actions."""
@@ -153,6 +156,111 @@ class FormTests(TestCase):
         form = forms.HostCommandForm(data={"command": "uptime"})
 
         self.assertTrue(form.is_valid())
+
+    def test_account_email_form_accepts_valid_email(self) -> None:
+        """Accept a valid email update submission."""
+        form = forms.AccountEmailForm(data={"new_email": "new@example.com"})
+
+        self.assertTrue(form.is_valid())
+
+    def test_account_email_form_uses_full_width_input(self) -> None:
+        """Use full-width input styling for the account email form."""
+        form = forms.AccountEmailForm()
+
+        classes = form.fields["new_email"].widget.attrs.get("class", "")
+        self.assertIn("w-full", classes)
+        self.assertNotIn("w-1/2", classes)
+
+    def test_account_password_form_rejects_bad_current_password(self) -> None:
+        """Reject password updates with a bad current password."""
+        form = forms.AccountPasswordForm(
+            user=self.user,
+            data={
+                "current_password": "wrong-password",
+                "new_password1": "new-strong-password-123",
+                "new_password2": "new-strong-password-123",
+            },
+        )
+
+        self.assertFalse(form.is_valid())
+        self.assertIn("current_password", form.errors)
+
+    def test_account_password_form_uses_full_width_inputs(self) -> None:
+        """Use full-width inputs for the account password form."""
+        form = forms.AccountPasswordForm(user=self.user)
+
+        for field_name in ("current_password", "new_password1", "new_password2"):
+            classes = form.fields[field_name].widget.attrs.get("class", "")
+            self.assertIn("w-full", classes)
+            self.assertNotIn("w-1/2", classes)
+
+    def test_account_password_form_rejects_mismatch(self) -> None:
+        """Reject password updates when new passwords differ."""
+        form = forms.AccountPasswordForm(
+            user=self.user,
+            data={
+                "current_password": "strong-password-123",
+                "new_password1": "new-strong-password-123",
+                "new_password2": "other-password-123",
+            },
+        )
+
+        self.assertFalse(form.is_valid())
+        self.assertIn("new_password2", form.errors)
+
+    def test_account_password_form_rejects_long_password(self) -> None:
+        """Reject new passwords exceeding the length limit."""
+        long_password = "x" * 257
+        form = forms.AccountPasswordForm(
+            user=self.user,
+            data={
+                "current_password": "strong-password-123",
+                "new_password1": long_password,
+                "new_password2": long_password,
+            },
+        )
+
+        self.assertFalse(form.is_valid())
+        self.assertIn("new_password2", form.errors)
+
+    def test_account_password_form_accepts_valid_submission(self) -> None:
+        """Accept valid password updates."""
+        form = forms.AccountPasswordForm(
+            user=self.user,
+            data={
+                "current_password": "strong-password-123",
+                "new_password1": "new-strong-password-123",
+                "new_password2": "new-strong-password-123",
+            },
+        )
+
+        self.assertTrue(form.is_valid())
+
+    def test_account_password_form_clean_allows_empty_confirmation(self) -> None:
+        """Return empty values without password validation."""
+        form = forms.AccountPasswordForm(user=self.user)
+        form.cleaned_data = {"new_password1": "example", "new_password2": ""}
+
+        self.assertEqual(form.clean_new_password2(), "")
+
+    @mock.patch("simplectl_server.forms.password_validation.validate_password")
+    def test_account_password_form_uses_validator_errors(
+        self,
+        validate_password_mock: mock.Mock,
+    ) -> None:
+        """Surface password validator errors in account forms."""
+        validate_password_mock.side_effect = ValidationError(["Too weak."])
+        form = forms.AccountPasswordForm(
+            user=self.user,
+            data={
+                "current_password": "strong-password-123",
+                "new_password1": "new-strong-password-123",
+                "new_password2": "new-strong-password-123",
+            },
+        )
+
+        self.assertFalse(form.is_valid())
+        self.assertIn("Too weak.", form.errors.get("new_password2", []))
 
     def test_pretty_json_textarea_formats_values(self) -> None:
         """Format JSON values for display."""

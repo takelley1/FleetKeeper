@@ -17,6 +17,9 @@ urlpatterns = [
     path("", views.landing, name="landing"),
     path("home", views.home, name="home"),
     path("account/", views.account, name="account"),
+    path("account/update-email", views.update_email, name="update_email"),
+    path("account/update-password", views.update_password, name="update_password"),
+    path("account/delete", views.delete_account, name="delete_account"),
     path(
         "account/rotate-token",
         views.rotate_enrollment_token,

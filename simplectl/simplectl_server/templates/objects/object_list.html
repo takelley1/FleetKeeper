@@ -16,7 +16,29 @@
           {{ object_description }}
         </p>
       </div>
-      {% if object_name != "Host" %}
+      {% if object_name == "Host" %}
+        <div class="max-w-md rounded-lg border border-white/10 bg-gray-900/60 px-4 py-3">
+          <div class="flex items-center justify-between gap-3">
+            <p class="text-xs uppercase tracking-wide text-gray-400">Install command</p>
+            <button type="button"
+                    class="inline-flex items-center rounded-md border border-white/10 bg-white/5 px-3 py-1.5 text-xs font-semibold uppercase tracking-wide text-gray-200 transition hover:bg-white/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/40"
+                    data-install-command-toggle
+                    data-testid="hosts-install-command-toggle"
+                    aria-expanded="false"
+                    aria-controls="hostsInstallCommand">
+              Show
+            </button>
+          </div>
+          <div id="hostsInstallCommand"
+               class="hidden mt-3 rounded-md border border-white/10 bg-gray-800/70 px-3 py-2"
+               data-install-command-container
+               data-testid="hosts-install-command-container">
+            <p class="break-all font-mono text-xs text-emerald-200" data-testid="hosts-install-command">
+              {{ install_command }}
+            </p>
+          </div>
+        </div>
+      {% else %}
         <a href="{% url 'add_object' object_name.split|join:'_'|lower %}"
            class="inline-flex items-center rounded-md border border-white/10 bg-green-600/20 px-3 py-2 text-sm font-semibold text-green-200 transition hover:bg-green-600/30 focus:outline-none focus-visible:ring-2 focus-visible:ring-green-500/60"
            data-testid="add-{{ model_type }}-link">
@@ -60,6 +82,25 @@
                         <span>{{ item|get_attr:field|date:"Y-m-d H:i:s T" }}</span>
                       {% elif field == "description" %}
                         <span class="w-full break-words whitespace-pre-wrap">{{ item|get_attr:field }}</span>
+                      {% elif object_name == "Host" and field == "status" %}
+                        {% with status=item|get_attr:field|lower %}
+                          <span class="inline-flex items-center">
+                            {% if status == "online" %}
+                              <span class="h-2.5 w-2.5 rounded-full bg-green-500"
+                                    data-testid="host-status-dot-{{ item.pk }}-green"></span>
+                            {% elif status == "offline" %}
+                              <span class="h-2.5 w-2.5 rounded-full bg-red-500"
+                                    data-testid="host-status-dot-{{ item.pk }}-red"></span>
+                            {% elif status == "degraded" %}
+                              <span class="h-2.5 w-2.5 rounded-full bg-yellow-400"
+                                    data-testid="host-status-dot-{{ item.pk }}-yellow"></span>
+                            {% else %}
+                              <span class="h-2.5 w-2.5 rounded-full bg-gray-400"
+                                    data-testid="host-status-dot-{{ item.pk }}-gray"></span>
+                            {% endif %}
+                            <span class="sr-only">Status indicator</span>
+                          </span>
+                        {% endwith %}
                       {% else %}
                         <span class="max-w-[22rem] truncate break-words lg:max-w-none lg:whitespace-pre-wrap">{{ item|get_attr:field }}</span>
                       {% endif %}

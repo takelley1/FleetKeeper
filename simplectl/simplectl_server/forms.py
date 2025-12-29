@@ -16,9 +16,13 @@ from django.forms import ModelForm
 
 from simplectl_server.models import Host, HostGroup
 
-HALF_WIDTH_INPUT_CLASS = (
-    "text-white bg-gray-700 p-2 border border-gray-600 rounded w-1/2"
+INPUT_BASE_CLASS = (
+    "text-gray-100 bg-gray-900/60 p-2 border border-white/10 rounded-md "
+    "focus:border-emerald-400 focus:outline-none focus:ring-2 "
+    "focus:ring-emerald-400/40"
 )
+HALF_WIDTH_INPUT_CLASS = f"{INPUT_BASE_CLASS} w-1/2"
+FULL_WIDTH_INPUT_CLASS = f"{INPUT_BASE_CLASS} w-full"
 
 
 class PasswordMismatchError(ValidationError):
@@ -35,6 +39,14 @@ class PasswordTooLongError(ValidationError):
     def __init__(self) -> None:
         """Initialize the exception with the password length message."""
         super().__init__("Password cannot be longer than 256 characters.")
+
+
+class CurrentPasswordIncorrectError(ValidationError):
+    """Raised when the current password is incorrect."""
+
+    def __init__(self) -> None:
+        """Initialize the exception with the current password message."""
+        super().__init__("Current password is incorrect.")
 
 
 class PrettyJSONTextarea(forms.Textarea):
@@ -120,6 +132,93 @@ class CustomUserCreationForm(UserCreationForm):
         return password2
 
 
+class AccountEmailForm(forms.Form):
+    """Collect updated email addresses for account settings."""
+
+    new_email = forms.EmailField(
+        label="New email",
+        widget=forms.EmailInput(
+            attrs={"class": FULL_WIDTH_INPUT_CLASS},
+        ),
+    )
+
+
+class AccountPasswordForm(forms.Form):
+    """Collect password updates for account settings."""
+
+    current_password = forms.CharField(
+        label="Current password",
+        strip=False,
+        widget=forms.PasswordInput(
+            attrs={"class": FULL_WIDTH_INPUT_CLASS},
+        ),
+    )
+    new_password1 = forms.CharField(
+        label="New password",
+        strip=False,
+        widget=forms.PasswordInput(
+            attrs={"class": FULL_WIDTH_INPUT_CLASS},
+        ),
+    )
+    new_password2 = forms.CharField(
+        label="Confirm new password",
+        strip=False,
+        widget=forms.PasswordInput(
+            attrs={"class": FULL_WIDTH_INPUT_CLASS},
+        ),
+    )
+
+    def __init__(self, *args, user: User | None = None, **kwargs) -> None:
+        """Initialize the form with the requesting user.
+
+        Args:
+            *args: Positional arguments for the base form.
+            user (User | None): User owning the account being updated.
+            **kwargs: Keyword arguments for the base form.
+
+        """
+        super().__init__(*args, **kwargs)
+        self.user = user
+
+    def clean_current_password(self) -> str:
+        """Validate that the current password matches the user record.
+
+        Returns:
+            str: The current password.
+
+        Raises:
+            ValidationError: If the current password does not match.
+
+        """
+        current_password = self.cleaned_data.get("current_password")
+        if not self.user or not self.user.check_password(current_password):
+            raise CurrentPasswordIncorrectError
+        return current_password
+
+    def clean_new_password2(self) -> str:
+        """Validate the new password confirmation and strength.
+
+        Returns:
+            str: The confirmed new password.
+
+        Raises:
+            ValidationError: If the new passwords do not match or fail validation.
+
+        """
+        new_password1 = self.cleaned_data.get("new_password1")
+        new_password2 = self.cleaned_data.get("new_password2")
+        if new_password1 and new_password2 and new_password1 != new_password2:
+            raise PasswordMismatchError
+        if new_password1 and len(new_password1) > 256:
+            raise PasswordTooLongError
+        if new_password2:
+            try:
+                password_validation.validate_password(new_password2, self.user)
+            except ValidationError as exc:
+                raise ValidationError(exc.messages) from exc
+        return new_password2
+
+
 class HostForm(ModelForm):
     """Collect host metadata for host inventory."""
 
@@ -134,7 +233,13 @@ class HostForm(ModelForm):
         )
         widgets: ClassVar[dict[str, forms.Widget]] = {
             "tags": PrettyJSONTextarea(
-                attrs={"class": "text-white bg-gray-700 p-2 border border-gray-600"}
+                attrs={
+                    "class": (
+                        "text-gray-100 bg-gray-900/60 p-2 "
+                        "border border-white/10 focus:border-emerald-400 "
+                        "focus:outline-none focus:ring-2 focus:ring-emerald-400/40"
+                    )
+                }
             ),
         }
 
@@ -144,7 +249,9 @@ class HostForm(ModelForm):
         for field in self.fields.values():
             classes = field.widget.attrs.get("class", "")
             field.widget.attrs["class"] = (
-                f"text-white bg-gray-700 p-2 border border-gray-600 rounded {classes}".strip()
+                "text-gray-100 bg-gray-900/60 p-2 border border-white/10 "
+                "rounded-md focus:border-emerald-400 focus:outline-none "
+                f"focus:ring-2 focus:ring-emerald-400/40 {classes}".strip()
             )
 
 
@@ -173,7 +280,8 @@ class HostGroupForm(ModelForm):
             if name != "hosts":
                 classes = field.widget.attrs.get("class", "")
                 field.widget.attrs["class"] = (
-                    f"text-white bg-gray-700 p-2 border border-gray-600 rounded {classes}".strip()
+                    "text-gray-200 bg-gray-900/70 p-2 border border-white/10 "
+                    f"rounded {classes}".strip()
                 )
 
 
@@ -184,7 +292,10 @@ class HostCommandForm(forms.Form):
         max_length=512,
         widget=forms.TextInput(
             attrs={
-                "class": "text-white bg-gray-700 p-2 border border-gray-600 rounded w-full",
+                "class": (
+                    "text-gray-200 bg-gray-900/70 p-2 border border-white/10 "
+                    "rounded w-full"
+                ),
                 "placeholder": "uname -a",
             }
         ),

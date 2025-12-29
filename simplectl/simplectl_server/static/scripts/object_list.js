@@ -16,6 +16,24 @@ $(document).ready(function () {
         ],
     });
 
+    // Toggle the install command visibility on the Hosts list.
+    const installToggle = document.querySelector('[data-install-command-toggle]');
+    const installContainer = document.querySelector('[data-install-command-container]');
+    if (installToggle && installContainer) {
+        installToggle.addEventListener('click', function () {
+            const isHidden = installContainer.classList.contains('hidden');
+            if (isHidden) {
+                installContainer.classList.remove('hidden');
+                installToggle.setAttribute('aria-expanded', 'true');
+                installToggle.textContent = 'Hide';
+            } else {
+                installContainer.classList.add('hidden');
+                installToggle.setAttribute('aria-expanded', 'false');
+                installToggle.textContent = 'Show';
+            }
+        });
+    }
+
     // The generic list view renders only a single DataTable at a time.
 });
 

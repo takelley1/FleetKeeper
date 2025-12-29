@@ -1,6 +1,41 @@
 # Changelog
 
 ## 2025-12-28
+- Restored the account access layout, terminal base styles, and host list install/status UI after
+  the revert, keeping the form buttons aligned and the status dots/toggle intact; ran
+  `bash ./scripts/lint.sh`, `bash ./scripts/test_simplectl.sh`, and
+  `bash ./scripts/test_simplectl_agent.sh`.
+- Fixed account access form field widths to span the full card and avoid awkward spacing; ran
+  `bash ./scripts/lint.sh`, `bash ./scripts/test_simplectl.sh`, and
+  `bash ./scripts/test_simplectl_agent.sh`.
+- Removed the Oxide token-based palette and restored the hacker terminal styling across the base
+  layout, nav, forms, landing, and alerts; ran `bash ./scripts/lint.sh`,
+  `bash ./scripts/test_simplectl.sh`, and `bash ./scripts/test_simplectl_agent.sh`.
+- Canceled the Oxide-inspired redesign and restored the terminal palette; ran
+  `bash ./scripts/lint.sh`, `bash ./scripts/test_simplectl.sh`, and
+  `bash ./scripts/test_simplectl_agent.sh`.
+- Hardened the agent systemd unit with additional isolation directives and added install
+  script coverage; ran `bash ./scripts/lint.sh`, `bash ./scripts/test_simplectl.sh`, and
+  `bash ./scripts/test_simplectl_agent.sh`.
+- Added a subtle scanline overlay for a more hacker-like terminal feel; ran
+  `bash ./scripts/lint.sh`, `bash ./scripts/test_simplectl.sh`, and
+  `bash ./scripts/test_simplectl_agent.sh`.
+- Hid the hosts list install command behind a toggle button with coverage updates; ran
+  `bash ./scripts/lint.sh`, `bash ./scripts/test_simplectl.sh`, and
+  `bash ./scripts/test_simplectl_agent.sh`.
+- Restored account settings to update email/password and delete accounts with success popups and
+  expanded branch coverage for the new flows; ran `bash ./scripts/lint.sh`,
+  `bash ./scripts/test_simplectl.sh`, and `bash ./scripts/test_simplectl_agent.sh`.
+- Softened the terminal theme with a lower-contrast gray palette and emerald accents across
+  navigation, forms, tables, and CTAs; ran `bash ./scripts/lint.sh`,
+  `bash ./scripts/test_simplectl.sh`, and `bash ./scripts/test_simplectl_agent.sh`.
+- Reworked the UI into a monochrome terminal palette, surfaced per-user install commands on the
+  Hosts list, persisted enrollment tokens for reuse/rotation, and updated the dev start script to
+  use syncdb migrations; ran `bash ./scripts/lint.sh`, `bash ./scripts/test_simplectl.sh`, and
+  `bash ./scripts/test_simplectl_agent.sh`.
+- Rendered host status as colored dots in the hosts table with a view regression test; ran
+  `bash ./scripts/lint.sh`, `bash ./scripts/test_simplectl.sh`, and
+  `bash ./scripts/test_simplectl_agent.sh`.
 - Simplified enrollment to a per-user token, removed rollout/desired state flows, refreshed host
   views/actions and helper scripts, and expanded test coverage for new branches; ran
   `bash ./scripts/lint.sh`, `bash ./scripts/test_simplectl.sh`, and

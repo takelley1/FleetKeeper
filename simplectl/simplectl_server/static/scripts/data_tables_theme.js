@@ -84,7 +84,9 @@ function applyDataTableStyling(tableElement) {
     }
 
     const filterContainer = wrapper.find(".dataTables_filter");
-    filterContainer.addClass("flex items-center gap-3 text-sm text-gray-300");
+    filterContainer.addClass(
+        "flex items-center gap-3 text-sm text-gray-400"
+    );
 
     const searchInput = filterContainer.find("input");
     searchInput.addClass(
@@ -93,16 +95,16 @@ function applyDataTableStyling(tableElement) {
             "rounded-md",
             "border",
             "border-white/10",
-            "bg-white/10",
+            "bg-gray-900/70",
             "px-3",
             "py-2",
             "text-sm",
-            "text-gray-200",
+            "text-gray-100",
             "transition",
-            "focus:border-green-500",
+            "focus:border-emerald-400",
             "focus:outline-none",
             "focus:ring-2",
-            "focus:ring-green-500/50",
+            "focus:ring-emerald-400/40",
             "md:w-64",
         ].join(" ")
     );
@@ -116,16 +118,16 @@ function applyDataTableStyling(tableElement) {
             "rounded-md",
             "border",
             "border-white/10",
-            "bg-white/10",
+            "bg-gray-900/70",
             "px-2",
             "py-1",
             "text-sm",
-            "text-gray-200",
+            "text-gray-100",
             "transition",
-            "focus:border-green-500",
+            "focus:border-emerald-400",
             "focus:outline-none",
             "focus:ring-2",
-            "focus:ring-green-500/50",
+            "focus:ring-emerald-400/40",
         ].join(" ")
     );
 
@@ -133,7 +135,7 @@ function applyDataTableStyling(tableElement) {
     infoContainer.addClass("text-sm text-gray-400");
 
     const paginateContainer = wrapper.find(".dataTables_paginate");
-    paginateContainer.addClass("flex items-center gap-2 text-sm text-gray-300");
+    paginateContainer.addClass("flex items-center gap-2 text-sm text-gray-400");
 
     paginateContainer.find(".paginate_button").each(function applyButtonClasses() {
         /**
@@ -146,22 +148,24 @@ function applyDataTableStyling(tableElement) {
                 "rounded-md",
                 "border",
                 "border-white/10",
-                "bg-white/10",
+                "bg-gray-900/70",
                 "px-3",
                 "py-1",
                 "text-xs",
                 "font-semibold",
                 "uppercase",
                 "tracking-wide",
-                "text-gray-200",
+                "text-gray-100",
                 "transition",
                 "focus:outline-none",
                 "focus-visible:ring-2",
-                "focus-visible:ring-green-500/50",
+                "focus-visible:ring-emerald-400/40",
             ].join(" ")
         );
         if (button.hasClass("current")) {
-            button.addClass("border-green-500/40 bg-green-600/20 text-green-200");
+            button.addClass(
+                "border-emerald-400 bg-emerald-500/15 text-emerald-200"
+            );
         }
     });
 }

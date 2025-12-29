@@ -82,6 +82,16 @@ ExecStart=${BINARY_PATH} -config ${CONFIG_PATH}
 Restart=on-failure
 RestartSec=5
 WorkingDirectory=/
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+LockPersonality=true
+RestrictRealtime=true
+SystemCallArchitectures=native
+UMask=0077
 
 [Install]
 WantedBy=multi-user.target

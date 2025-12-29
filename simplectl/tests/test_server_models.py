@@ -105,6 +105,7 @@ class EnrollmentTokenModelTests(TestCase):
         """Render a readable label and update last_used_at."""
         token = models.EnrollmentToken.objects.create(
             user=self.user,
+            token_value="plaintext",
             token_hash="hash",
             token_prefix="prefix",
         )

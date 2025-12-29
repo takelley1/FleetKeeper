@@ -2,7 +2,14 @@
 # Description: Expose Simplectl view handlers.
 """Aggregate view exports for Simplectl."""
 
-from simplectl_server.views.account import account, rotate_enrollment_token, signup
+from simplectl_server.views.account import (
+    account,
+    delete_account,
+    rotate_enrollment_token,
+    signup,
+    update_email,
+    update_password,
+)
 from simplectl_server.views.agent_api import (
     ack_job,
     append_job_log,
@@ -35,6 +42,7 @@ __all__ = [
     "ack_job",
     "append_job_log",
     "complete_job",
+    "delete_account",
     "heartbeat",
     "home",
     "ingest_metrics",
@@ -44,7 +52,9 @@ __all__ = [
     "rotate_enrollment_token",
     "run_host_command",
     "signup",
+    "update_email",
     "update_host_packages",
+    "update_password",
     "view_host",
     "view_job",
 ]

@@ -58,12 +58,35 @@ class ServiceLayerTests(TestCase):
 
         self.assertIsInstance(token, EnrollmentToken)
         self.assertTrue(plaintext)
+        self.assertEqual(token.token_value, plaintext)
         authenticated = enrollment_tokens.authenticate_enrollment_token(plaintext)
         self.assertEqual(authenticated, token)
         self.assertIsNotNone(authenticated.last_used_at)
         self.assertIsNone(
             enrollment_tokens.authenticate_enrollment_token(f"{plaintext}x")
         )
+
+    def test_get_or_create_enrollment_token_creates_new(self) -> None:
+        """Create a token record when one does not exist."""
+        token_record = enrollment_tokens.get_or_create_enrollment_token(user=self.user)
+
+        self.assertEqual(token_record.user, self.user)
+        self.assertTrue(token_record.token_value)
+        self.assertEqual(EnrollmentToken.objects.filter(user=self.user).count(), 1)
+
+    def test_get_or_create_enrollment_token_rotates_missing_value(self) -> None:
+        """Rotate tokens that are missing plaintext values."""
+        EnrollmentToken.objects.create(
+            user=self.user,
+            token_value="",
+            token_hash="old-hash",
+            token_prefix="prefix",
+        )
+
+        token_record = enrollment_tokens.get_or_create_enrollment_token(user=self.user)
+
+        self.assertNotEqual(token_record.token_hash, "old-hash")
+        self.assertTrue(token_record.token_value)
 
     def test_job_queue_claim_and_complete(self) -> None:
         """Claim a pending job, append logs, and complete it."""

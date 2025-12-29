@@ -27,6 +27,7 @@ def create_enrollment_token(*, user: User) -> tuple[str, EnrollmentToken]:
     token, _ = EnrollmentToken.objects.update_or_create(
         user=user,
         defaults={
+            "token_value": plaintext,
             "token_hash": token_hash,
             "token_prefix": prefix,
             "last_used_at": None,
@@ -39,6 +40,22 @@ def create_enrollment_token(*, user: User) -> tuple[str, EnrollmentToken]:
         metadata={"user": user.username},
     )
     return plaintext, token
+
+
+def get_or_create_enrollment_token(*, user: User) -> EnrollmentToken:
+    """Return a token record for the user, creating one when needed.
+
+    Args:
+        user (User): User that will use the token.
+
+    Returns:
+        EnrollmentToken: The existing or newly created token record.
+
+    """
+    token = EnrollmentToken.objects.filter(user=user).first()
+    if token is None or not token.token_value:
+        _plaintext, token = create_enrollment_token(user=user)
+    return token
 
 
 def authenticate_enrollment_token(token: str) -> EnrollmentToken | None:

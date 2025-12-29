@@ -15,8 +15,8 @@ export SIMPLECTL_DEBUG=true
 export SIMPLECTL_ALLOWED_HOSTS="127.0.0.1,localhost"
 export SIMPLECTL_CSRF_TRUSTED_ORIGINS="http://localhost:8000,http://127.0.0.1:8000"
 export SIMPLECTL_SECRET_KEY="test-test-test-test-test"
+export SIMPLECTL_DISABLE_MIGRATIONS="1"
 
 cd simplectl
-python manage.py makemigrations simplectl_server
-python manage.py migrate
+python manage.py migrate --run-syncdb
 python manage.py runserver

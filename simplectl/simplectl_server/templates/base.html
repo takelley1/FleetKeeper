@@ -2,7 +2,7 @@
 {# Description: Define the base HTML layout for Simplectl pages. #}
 <!doctype html>
 {% load static %}
-<html class="no-js dark" lang="en">
+<html class="no-js" lang="en">
 
 <head>
   <meta charset="utf-8">
@@ -22,12 +22,14 @@
   <link rel="shortcut icon" href="{% static 'favicon.ico' %}">
 
   <link rel="manifest" href="{% static 'site.webmanifest' %}">
-  <meta name="theme-color" content="#fafafa">
+  <meta name="theme-color" content="#0b0f0e">
   <link rel="stylesheet" href="https://cdn.datatables.net/2.1.5/css/dataTables.dataTables.css" />
 </head>
 
-<body class="bg-gray-900 text-white">
-  <div aria-hidden="true" class="pointer-events-none fixed inset-0 -z-10 bg-gradient-to-b from-green-700/20 via-transparent to-transparent"></div>
+<body class="bg-gray-950 text-gray-100 font-mono antialiased">
+  <div aria-hidden="true"
+       class="pointer-events-none fixed inset-0 -z-10 bg-[radial-gradient(circle_at_top,_rgba(16,185,129,0.12),_transparent_55%)]"
+       data-testid="terminal-glow"></div>
 
   {% block navbar %}
   {% endblock %}
