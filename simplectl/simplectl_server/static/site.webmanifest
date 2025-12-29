@@ -1,0 +1,16 @@
+{
+  "name": "Simplectl",
+  "short_name": "Simplectl",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0f172a",
+  "theme_color": "#0f172a",
+  "description": "Simplectl provides a lightweight server management plane with outbound agents and signed jobs.",
+  "icons": [
+    {
+      "src": "/favicon.ico",
+      "sizes": "16x16 32x32",
+      "type": "image/x-icon"
+    }
+  ]
+}

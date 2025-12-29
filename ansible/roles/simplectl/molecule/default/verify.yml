@@ -1,0 +1,19 @@
+---
+# Path: ansible/roles/simplectl/molecule/default/verify.yml
+# Description: Verify the Simplectl role in a Molecule scenario.
+
+- name: Verify
+  hosts: all
+  become: true
+  become_method: ansible.builtin.su
+  gather_facts: true
+  tasks:
+    - name: MOLECULE | VERIFY | App directory created
+      ansible.builtin.shell: >
+        test -d /opt/simplectl
+      changed_when: false
+
+    - name: MOLECULE | VERIFY | Certbot script installed
+      ansible.builtin.shell: >
+        test -x /usr/local/bin/simplectl_manage_certs.sh
+      changed_when: false

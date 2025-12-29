@@ -1,0 +1,14 @@
+# Path: deploy/litestream/litestream.yml
+# Description: Configure Litestream to replicate SQLite data to Google Cloud Storage.
+---
+dbs:
+  - path: ${SQLITE_DB_PATH:-/data/db.sqlite3}
+    replicas:
+      - url: >-
+          s3://${LITESTREAM_GCS_BUCKET}${LITESTREAM_GCS_REPLICA_PATH:-/backups/simplectl/db.sqlite3}
+        region: ${LITESTREAM_GCS_REGION:-auto}
+        endpoint: ${LITESTREAM_GCS_ENDPOINT:-https://storage.googleapis.com}
+        force-path-style: true
+        access-key-id: ${LITESTREAM_GCS_ACCESS_KEY_ID:-}
+        secret-access-key: ${LITESTREAM_GCS_SECRET_ACCESS_KEY:-}
+        session-token: ${LITESTREAM_GCS_SESSION_TOKEN:-}

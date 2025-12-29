@@ -1,0 +1,17 @@
+{# Path: simplectl/simplectl_server/templates/components/success_alert.html #}
+{# Description: Render success alert messages in a shared styled block. #}
+<div class="mt-2 flex items-start gap-3 rounded-md border border-green-500/40 bg-green-500/10 px-3 py-2 text-sm text-green-200" role="status" aria-live="polite">
+  <span class="sr-only">Success:</span>
+  <svg class="h-5 w-5 shrink-0 text-green-300" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+    <path fill-rule="evenodd" d="M16.704 4.153a.75.75 0 01.143 1.052l-7 9a.75.75 0 01-1.12.052l-4-4a.75.75 0 011.06-1.06l3.357 3.358 6.473-8.31a.75.75 0 011.087-.092z" clip-rule="evenodd"/>
+  </svg>
+  <div class="space-y-1 text-sm leading-snug text-green-100">
+    {% if messages %}
+      {% for message in messages %}
+        <p class="{% if preserve_breaks %}whitespace-pre-line{% else %}whitespace-normal{% endif %}">{{ message }}</p>
+      {% endfor %}
+    {% elif message %}
+      <p class="{% if preserve_breaks %}whitespace-pre-line{% else %}whitespace-normal{% endif %}">{{ message }}</p>
+    {% endif %}
+  </div>
+</div>

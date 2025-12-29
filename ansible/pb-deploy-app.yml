@@ -1,0 +1,17 @@
+---
+# Path: ansible/pb-deploy-app.yml
+# Description: Deploy the Simplectl server using the Simplectl role.
+
+# ansible-playbook pb-deploy-app.yml -v -kK -e "user=akelley"
+
+- name: Deploy Simplectl Server
+  hosts: watson
+  gather_facts: true
+  become: true
+  become_method: ansible.builtin.sudo
+  remote_user: "{{ user | default('ansible') }}"
+  vars:
+    ansible_user: "{{ user | default('ansible') }}"
+  roles:
+    - role: simplectl
+      tags: simplectl_role

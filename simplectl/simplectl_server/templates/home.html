@@ -1,0 +1,94 @@
+{# Path: simplectl/simplectl_server/templates/home.html #}
+{# Description: Render the authenticated Simplectl dashboard. #}
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Home{% endblock %}
+
+{% block navbar %}
+  {% include "components/auth_nav.html" %}
+{% endblock %}
+
+{% block content %}
+<div class="space-y-10">
+  <section class="flex flex-col gap-2">
+    <h1 class="text-3xl font-semibold tracking-tight">Uber-simple server management</h1>
+    <p class="text-sm text-gray-400">
+      Built for Unix hackers who want telemetry, updates, and command runs without the noise.
+    </p>
+  </section>
+
+  <section>
+    <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div class="rounded-lg border border-white/10 bg-gray-800/70 p-4">
+        <p class="text-sm text-gray-400">Total Hosts</p>
+        <p class="mt-2 text-3xl font-semibold">{{ host_count }}</p>
+      </div>
+      <div class="rounded-lg border border-red-500/20 bg-red-500/10 p-4">
+        <p class="text-sm text-gray-200">Offline Hosts</p>
+        <p class="mt-2 text-3xl font-semibold text-red-300">{{ offline_count }}</p>
+      </div>
+      <div class="rounded-lg border border-green-500/20 bg-green-500/10 p-4">
+        <p class="text-sm text-gray-200">Hosts Needing Updates</p>
+        <p class="mt-2 text-3xl font-semibold text-green-300">{{ hosts_needing_updates }}</p>
+      </div>
+      <div class="rounded-lg border border-white/10 bg-gray-800/70 p-4">
+        <p class="text-sm text-gray-400">Install Command</p>
+        <p class="mt-3 rounded-md bg-gray-900/60 px-3 py-2 font-mono text-xs text-green-200">
+          curl https://simplectl.io/install.sh | bash "YOUR_TOKEN"
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="rounded-xl border border-white/10 bg-gray-800/70 p-6">
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <h2 class="text-xl font-semibold">Recent Hosts</h2>
+        <p class="text-sm text-gray-400">Latest host updates and status changes.</p>
+      </div>
+      {% if recent_hosts %}
+        <span class="rounded-full border border-white/10 bg-white/5 px-3 py-1 text-xs uppercase tracking-wider text-gray-300">
+          Showing {{ recent_hosts|length }} hosts
+        </span>
+      {% endif %}
+    </div>
+    {% if recent_hosts %}
+      <div class="mt-6 overflow-x-auto">
+        <table id="recent_hosts_table" class="display w-full text-left text-sm text-gray-200">
+          <thead class="text-xs uppercase text-gray-400">
+            <tr>
+              <th scope="col" class="px-2 py-3">Updated</th>
+              <th scope="col" class="px-2 py-3">Hostname</th>
+              <th scope="col" class="px-2 py-3">Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for host in recent_hosts %}
+              <tr class="border-t border-white/5">
+                <td class="px-2 py-3">
+                  <div class="flex flex-col">
+                    <span>{{ host.updated_at|date:"Y-m-d H:i:s T" }}</span>
+                    <span class="text-xs text-gray-400">{{ host.updated_at|timesince }} ago</span>
+                  </div>
+                </td>
+                <td class="px-2 py-3">{{ host.hostname }}</td>
+                <td class="px-2 py-3">{{ host.status }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <p class="mt-6 rounded-lg border border-dashed border-white/10 bg-white/5 px-4 py-6 text-center text-sm text-gray-400">
+        No hosts have reported in yet.
+      </p>
+    {% endif %}
+  </section>
+
+</div>
+{% endblock %}
+
+{% block scripts %}
+  {{ block.super }}
+  <script src="{% static 'scripts/home.js' %}"></script>
+{% endblock %}

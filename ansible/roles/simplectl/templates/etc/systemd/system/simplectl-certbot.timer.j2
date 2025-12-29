@@ -1,0 +1,11 @@
+# Path: ansible/roles/simplectl/templates/etc/systemd/system/simplectl-certbot.timer.j2
+# Description: Timer to execute Simplectl certificate renewals daily.
+[Unit]
+Description=Daily Simplectl TLS certificate renewal
+
+[Timer]
+OnCalendar=*-*-* 02:30:00
+Persistent=true
+
+[Install]
+WantedBy=timers.target

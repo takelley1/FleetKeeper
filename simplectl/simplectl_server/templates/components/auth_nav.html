@@ -1,0 +1,79 @@
+{# Path: simplectl/simplectl_server/templates/components/auth_nav.html #}
+{# Description: Authenticated navigation bar shared across logged-in pages. #}
+{% load custom_filters %}
+<nav class="sticky top-0 z-20 backdrop-blur bg-gray-900/70 border-b border-white/10">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="flex h-14 items-center justify-between">
+      {% with nav_link_base="inline-flex items-center rounded-lg px-3 py-1.5 text-sm font-medium text-gray-300 transition hover:text-white hover:bg-white/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-green-500/60" nav_link_active="bg-green-600/15 text-white ring-1 ring-green-500/40 shadow-md backdrop-blur-md" %}
+        <div class="flex items-center gap-6">
+          <a href="{% url 'home' %}" class="flex items-center gap-2" aria-label="Go to dashboard">
+            <svg viewBox="0 0 24 24" class="h-6 w-6 text-green-500" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <path d="M12 2l7 4v6c0 5-3.5 9-7 10-3.5-1-7-5-7-10V6l7-4z" fill="currentColor"/>
+              <path d="M10 9l3 3-3 3" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+            </svg>
+            <span class="font-semibold tracking-wide">Simplectl</span>
+          </a>
+          <div class="flex flex-wrap items-center gap-2 md:gap-3">
+            {% url 'home' as home_url %}
+            {% url 'host_list' as host_list_url %}
+            {% url 'host_group_list' as host_group_list_url %}
+            <a href="{{ home_url }}" class="{{ nav_link_base }} {% if request.path == home_url %}{{ nav_link_active }}{% endif %}" {% if request.path == home_url %}aria-current="page"{% endif %}>Home</a>
+            <a href="{{ host_list_url }}" class="{{ nav_link_base }} {% if request.path|startswith:host_list_url %}{{ nav_link_active }}{% endif %}" {% if request.path|startswith:host_list_url %}aria-current="page"{% endif %}>Hosts</a>
+            <a href="{{ host_group_list_url }}" class="{{ nav_link_base }} {% if request.path|startswith:host_group_list_url %}{{ nav_link_active }}{% endif %}" {% if request.path|startswith:host_group_list_url %}aria-current="page"{% endif %}>Groups</a>
+          </div>
+        </div>
+      {% endwith %}
+      <div class="relative flex items-center gap-3">
+        {% if user.is_authenticated %}
+          {% url 'account' as account_url %}
+          <button
+            class="inline-flex items-center gap-2 rounded-lg px-3 py-1.5 text-sm font-medium text-gray-300 transition hover:text-white hover:bg-white/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-green-500/60"
+            id="accountButton"
+            type="button"
+            data-testid="nav-account-button"
+            aria-haspopup="true"
+            aria-expanded="false"
+            aria-controls="accountDropdown"
+          >
+            <span
+              class="inline-flex h-6 w-6 items-center justify-center rounded-full bg-green-500/20 text-green-300"
+              aria-hidden="true"
+              data-testid="nav-account-icon"
+            >
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" class="h-4 w-4">
+                <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4z" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                <path d="M6 20c0-3.31 2.69-6 6-6s6 2.69 6 6" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </span>
+            <span>Account</span>
+            <svg viewBox="0 0 20 20" class="h-4 w-4" aria-hidden="true" fill="none" stroke="currentColor" data-testid="nav-account-caret">
+              <path d="M6 8l4 4 4-4" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </button>
+          <form method="post" action="{% url 'logout' %}" class="m-0">
+            {% csrf_token %}
+            <button
+              type="submit"
+              class="inline-flex items-center gap-2 rounded-lg border border-red-500/40 bg-red-500/10 px-3 py-1.5 text-sm font-medium text-red-100 transition hover:bg-red-500/20 focus:outline-none focus-visible:ring-2 focus-visible:ring-red-500/60"
+              data-testid="nav-logout-button"
+            >
+              Sign Out
+            </button>
+          </form>
+          <div
+            id="accountDropdown"
+            class="absolute right-0 top-full mt-2 w-56 rounded-md border border-white/10 bg-gray-800/95 backdrop-blur shadow-xl z-10 hidden"
+            role="menu"
+            aria-labelledby="accountButton"
+          >
+            <a href="{{ account_url }}" class="block px-4 py-2 text-sm text-white hover:bg-white/10 rounded" data-testid="nav-settings-link" role="menuitem">Settings</a>
+          </div>
+        {% else %}
+          {% if request.path != '/accounts/login/' %}
+            <a href="{% url 'login' %}" class="px-3 py-2 text-sm text-gray-300 hover:text-white rounded-md border border-white/10 bg-white/5">Login</a>
+          {% endif %}
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</nav>

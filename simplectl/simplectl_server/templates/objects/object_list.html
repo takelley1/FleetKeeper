@@ -1,0 +1,114 @@
+{# Path: simplectl/simplectl_server/templates/objects/object_list.html #}
+{# Description: Render generic object listings with sortable tables and actions. #}
+{% extends "home.html" %}
+{% load static %}
+{% load custom_filters %}
+{% block title %}{{ object_name }}{% endblock %}
+
+{% block content %}
+{% with model_type=object_name.split|join:'_'|lower %}
+<div class="space-y-10">
+  <section class="rounded-xl border border-white/10 bg-gray-800/70 p-6 shadow backdrop-blur">
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <h1 class="text-2xl font-semibold tracking-tight">{{ object_name }}s</h1>
+        <p class="text-sm text-gray-400">
+          {{ object_description }}
+        </p>
+      </div>
+      {% if object_name != "Host" %}
+        <a href="{% url 'add_object' object_name.split|join:'_'|lower %}"
+           class="inline-flex items-center rounded-md border border-white/10 bg-green-600/20 px-3 py-2 text-sm font-semibold text-green-200 transition hover:bg-green-600/30 focus:outline-none focus-visible:ring-2 focus-visible:ring-green-500/60"
+           data-testid="add-{{ model_type }}-link">
+          Add {{ object_name }}
+        </a>
+      {% endif %}
+    </div>
+
+    {% if output %}
+      <div class="mt-6 overflow-x-auto">
+        <table id="object_list_table" class="display w-full text-left text-sm text-gray-200">
+          <thead class="text-xs uppercase tracking-wide text-gray-400">
+            <tr>
+              {% for header in column_headers %}
+                <th scope="col" class="px-3 py-3 text-left font-semibold">{{ header }}</th>
+              {% endfor %}
+              {% if object_name != "Job" %}
+                <th scope="col" class="px-3 py-3 text-left text-xs font-semibold uppercase tracking-wide text-gray-400">
+                  Actions
+                </th>
+              {% endif %}
+            </tr>
+          </thead>
+          <tbody>
+            {% for item in output %}
+              {% if detail_url_name %}
+                {% url detail_url_name item.pk as row_url %}
+              {% else %}
+                {% url 'edit_object' object_name.split|join:'_'|lower item.pk as row_url %}
+              {% endif %}
+              <tr onclick="window.location='{{ row_url }}'"
+                  class="cursor-pointer border-t border-white/5 transition hover:bg-white/5 focus:outline-none focus-visible:ring-2 focus-visible:ring-green-500/50"
+                  role="button" tabindex="0"
+                  data-testid="{{ model_type }}-row-{{ item.pk }}">
+                {% for field in object_fields %}
+                  <td class="px-3 py-3 align-middle">
+                    <div class="flex items-start gap-2">
+                      {% if field == "password" or field == "api_key" or field == "aws_secret_access_key" or field == "aws_access_key_id" or field == "aws_session_token" %}
+                        <span>******</span>
+                      {% elif field == "created_at" %}
+                        <span>{{ item|get_attr:field|date:"Y-m-d H:i:s T" }}</span>
+                      {% elif field == "description" %}
+                        <span class="w-full break-words whitespace-pre-wrap">{{ item|get_attr:field }}</span>
+                      {% else %}
+                        <span class="max-w-[22rem] truncate break-words lg:max-w-none lg:whitespace-pre-wrap">{{ item|get_attr:field }}</span>
+                      {% endif %}
+                    </div>
+                  </td>
+                {% endfor %}
+                {% if object_name != "Job" %}
+                  <td class="px-3 py-3">
+                    <button class="inline-flex items-center rounded-md border border-white/10 bg-red-600/20 px-3 py-1.5 text-xs font-semibold uppercase tracking-wide text-red-200 transition hover:bg-red-600/30 focus:outline-none focus-visible:ring-2 focus-visible:ring-red-500/60"
+                            onclick="event.stopPropagation(); showConfirmationPopup('{{ object_name }}', '{% url 'delete_object' object_name.split|join:'_'|lower item.pk %}')"
+                            data-testid="delete-{{ model_type }}-{{ item.pk }}">
+                      Delete
+                    </button>
+                  </td>
+                {% endif %}
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <p class="mt-6 rounded-lg border border-dashed border-white/10 bg-white/5 px-4 py-6 text-center text-sm text-gray-400">
+        No {{ object_name }}s available yet.
+      </p>
+    {% endif %}
+  </section>
+</div>
+
+<!-- Custom confirmation popup -->
+<div id="confirmationPopup" class="fixed inset-0 hidden flex items-center justify-center bg-black/60">
+  <div class="rounded-lg border border-white/10 bg-gray-800 p-5 text-white shadow-xl">
+    <p id="confirmationMessage" class="mb-4 text-sm">Are you sure you want to delete this item?</p>
+    <div class="flex justify-end gap-3">
+      <button id="cancelButton" class="inline-flex items-center rounded-md border border-white/10 bg-white/10 px-3 py-1.5 text-xs font-semibold uppercase tracking-wide text-gray-200 transition hover:bg-white/20 focus:outline-none focus-visible:ring-2 focus-visible:ring-gray-500/60"
+              data-testid="confirmation-cancel">
+        Cancel
+      </button>
+      <button id="confirmButton" class="inline-flex items-center rounded-md border border-white/10 bg-red-600/20 px-3 py-1.5 text-xs font-semibold uppercase tracking-wide text-red-200 transition hover:bg-red-600/30 focus:outline-none focus-visible:ring-2 focus-visible:ring-red-500/60"
+              data-testid="confirmation-confirm">
+        Delete
+      </button>
+    </div>
+  </div>
+</div>
+{% endwith %}
+
+{% endblock %}
+
+{% block scripts %}
+<script src="{% static 'scripts/data_tables_theme.js' %}"></script>
+<script src="{% static 'scripts/object_list.js' %}"></script>
+{% endblock %}

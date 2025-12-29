@@ -1,0 +1,8 @@
+---
+# Path: ansible/roles/simplectl/collections.yml
+# Description: Declare Ansible collections required by the Simplectl role.
+
+collections:
+  - ansible.posix
+  - community.general
+  - community.docker

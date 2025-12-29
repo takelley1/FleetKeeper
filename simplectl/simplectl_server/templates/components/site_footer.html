@@ -1,0 +1,18 @@
+{# Path: simplectl/simplectl_server/templates/components/site_footer.html #}
+{# Description: Shared footer with navigation links. #}
+{% now "Y" as current_year %}
+<footer class="border-t border-white/10 py-10">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4">
+    <p class="text-sm text-gray-400">© {{ current_year }} Simplectl. Manage servers with confidence.</p>
+    <div class="flex flex-wrap items-center justify-center gap-4 text-sm text-gray-400">
+      <a href="{% url 'landing' %}#features" class="transition hover:text-white">Features</a>
+      <a href="{% url 'landing' %}#how-it-works" class="transition hover:text-white">How it works</a>
+      <a href="{% url 'landing' %}#security" class="transition hover:text-white">Security</a>
+      {% if user.is_authenticated %}
+        <a href="{% url 'home' %}" class="transition hover:text-white">Dashboard</a>
+      {% else %}
+        <a href="{% url 'login' %}" class="transition hover:text-white">Log in</a>
+      {% endif %}
+    </div>
+  </div>
+</footer>

@@ -1,0 +1,71 @@
+{# Path: simplectl/simplectl_server/templates/objects/view_job.html #}
+{# Description: Render a Simplectl job's metadata and logs. #}
+{% extends "home.html" %}
+{% block title %}View Action{% endblock %}
+
+{% block content %}
+<div class="mx-auto max-w-5xl space-y-8">
+  <section class="rounded-xl border border-white/10 bg-gray-800/70 p-6 shadow backdrop-blur">
+    <div class="flex flex-wrap items-center justify-between gap-4">
+      <div>
+        <h1 class="text-2xl font-semibold tracking-tight text-white">Action</h1>
+        <p class="text-sm text-gray-400">Inspect the action specification and execution output.</p>
+      </div>
+      <span class="rounded-full border border-white/10 bg-white/10 px-3 py-1 text-xs uppercase tracking-wide text-gray-200">
+        {{ job.status }}
+      </span>
+    </div>
+  </section>
+
+  <section class="rounded-xl border border-white/10 bg-gray-800/70 p-6 shadow backdrop-blur">
+    <div class="grid gap-6 md:grid-cols-2">
+      <div>
+        <h3 class="text-sm font-semibold text-gray-200">Action details</h3>
+        <dl class="mt-3 space-y-2 text-sm text-gray-300">
+          <div class="flex justify-between gap-4">
+            <dt class="text-gray-400">ID</dt>
+            <dd class="text-right">{{ job.id }}</dd>
+          </div>
+          <div class="flex justify-between gap-4">
+            <dt class="text-gray-400">Host</dt>
+            <dd class="text-right">{{ job.host }}</dd>
+          </div>
+          <div class="flex justify-between gap-4">
+            <dt class="text-gray-400">Type</dt>
+            <dd class="text-right">{{ job.job_type }}</dd>
+          </div>
+          <div class="flex justify-between gap-4">
+            <dt class="text-gray-400">Created</dt>
+            <dd class="text-right">{{ job.created_at|date:"Y-m-d H:i:s" }}</dd>
+          </div>
+          {% if job.started_at %}
+            <div class="flex justify-between gap-4">
+              <dt class="text-gray-400">Started</dt>
+              <dd class="text-right">{{ job.started_at|date:"Y-m-d H:i:s" }}</dd>
+            </div>
+          {% endif %}
+          {% if job.completed_at %}
+            <div class="flex justify-between gap-4">
+              <dt class="text-gray-400">Completed</dt>
+              <dd class="text-right">{{ job.completed_at|date:"Y-m-d H:i:s" }}</dd>
+            </div>
+          {% endif %}
+        </dl>
+      </div>
+      <div>
+        <h3 class="text-sm font-semibold text-gray-200">Specification</h3>
+        <pre class="mt-3 rounded-lg border border-white/10 bg-gray-900/80 p-4 text-xs text-gray-200 overflow-auto">{{ job.spec|default:"{}" }}</pre>
+      </div>
+    </div>
+  </section>
+
+  <section class="rounded-xl border border-white/10 bg-gray-900/80 p-6 shadow backdrop-blur">
+    <h3 class="text-sm font-semibold text-gray-200">Execution Logs</h3>
+    {% if execution %}
+      <pre class="mt-3 rounded-lg border border-white/10 bg-gray-900/80 p-4 text-xs text-gray-200 overflow-auto">{{ execution.logs|default:"No logs yet." }}</pre>
+    {% else %}
+      <p class="mt-3 text-sm text-gray-400">No execution has started yet.</p>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

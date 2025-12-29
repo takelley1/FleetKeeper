@@ -1,0 +1,51 @@
+{# Path: simplectl/simplectl_server/templates/objects/edit_object.html #}
+{# Description: Render forms for editing Simplectl objects. #}
+{% extends "home.html" %}
+{% block title %}Edit {{ object_name_pretty }}{% endblock %}
+
+{% block content %}
+<div class="mx-auto max-w-4xl space-y-8">
+  <section class="rounded-xl border border-white/10 bg-gray-800/70 p-6 shadow backdrop-blur">
+    <div class="flex flex-wrap items-start justify-between gap-4">
+      <div>
+        <h1 class="text-2xl font-semibold tracking-tight text-white">Edit {{ object_name_pretty }}</h1>
+        <p class="text-sm text-gray-400">
+          Update the fields below and save your changes.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="rounded-xl border border-white/10 bg-gray-800/70 p-6 shadow backdrop-blur">
+    {% if form.non_field_errors %}
+      {% include "components/error_alert.html" with messages=form.non_field_errors %}
+    {% endif %}
+    <form action="{% url 'edit_object' model_type object.id %}"
+          method="post"
+          class="flex flex-col gap-6"
+          data-testid="{{ object_name|lower }}-edit-form">
+      {% csrf_token %}
+      <div class="grid gap-5">
+        {% for field in form %}
+          <div class="space-y-2">
+            <label class="block text-sm font-medium text-gray-300" for="{{ field.id_for_label }}">{{ field.label }}</label>
+            {{ field }}
+            {% if field.help_text %}
+              <p class="text-xs text-gray-400">{{ field.help_text }}</p>
+            {% endif %}
+            {% if field.errors %}
+              {% include "components/error_alert.html" with messages=field.errors %}
+            {% endif %}
+          </div>
+        {% endfor %}
+      </div>
+      <div class="flex justify-end">
+        <button type="submit"
+                class="inline-flex items-center rounded-lg border border-white/10 bg-green-600/20 px-4 py-2 text-sm font-semibold text-green-200 transition hover:bg-green-600/30 focus:outline-none focus-visible:ring-2 focus-visible:ring-green-500/60">
+          Save changes
+        </button>
+      </div>
+    </form>
+  </section>
+</div>
+{% endblock %}

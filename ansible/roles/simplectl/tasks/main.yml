@@ -1,0 +1,225 @@
+# Path: ansible/roles/simplectl/tasks/main.yml
+# Description: Deploy and configure the Simplectl server container stack.
+# yamllint disable
+
+- name: MAIN | Create Simplectl group
+  ansible.builtin.group:
+    name: "{{ simplectl_user }}"
+  notify:
+    - restart-simplectl-server
+
+- name: MAIN | Create Simplectl user
+  ansible.builtin.user:
+    name: "{{ simplectl_user }}"
+    comment: Django Simplectl service account
+    group: "{{ simplectl_user }}"
+    create_home: false
+    system: true
+  notify:
+    - restart-simplectl-server
+
+- name: MAIN | Ensure Simplectl directories exist
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
+    owner: "{{ simplectl_user }}"
+    group: "{{ simplectl_user }}"
+    mode: "0755"
+  loop:
+    - "{{ simplectl_app_path }}"
+    - "{{ simplectl_data_volume_host_path }}"
+    - "{{ simplectl_letsencrypt_conf_path }}"
+    - "{{ simplectl_letsencrypt_www_path }}"
+  notify:
+    - restart-simplectl-server
+
+- name: MAIN | Require secret key override
+  ansible.builtin.assert:
+    that:
+      - simplectl_secret_key != "changeme"
+    fail_msg: >
+      simplectl_secret_key is still set to the placeholder value. Provide a secure
+      value via inventory or environment overrides before deploying.
+
+- name: MAIN | Require docker archive source path
+  ansible.builtin.assert:
+    that:
+      - simplectl_docker_archive_local_path | default("") | length > 0
+    fail_msg: >
+      simplectl_docker_archive_local_path must point to the built server image tar on the controller.
+  when: simplectl_deploy_container
+
+- name: MAIN | Install Apt dependencies
+  ansible.builtin.apt:
+    name:
+      - certbot
+      - python3-certbot-nginx
+      - libaugeas0
+      - docker.io
+      - docker-compose-plugin
+      - python3-docker
+    autoclean: true
+    autoremove: true
+    clean: true
+    update_cache: true
+  notify:
+    - restart-simplectl-server
+
+- name: MAIN | Create symlink to application directory
+  ansible.builtin.file:
+    src: "{{ simplectl_app_path }}"
+    dest: /simplectl
+    state: link
+
+- name: MAIN | Ensure Docker daemon is enabled
+  ansible.builtin.systemd:
+    name: docker
+    state: started
+    enabled: true
+
+- name: MAIN | Render docker-compose environment file
+  ansible.builtin.template:
+    src: docker/docker.env.j2
+    dest: "{{ simplectl_compose_env_file }}"
+    mode: "0600"
+    owner: "{{ simplectl_user }}"
+    group: "{{ simplectl_user }}"
+  when: simplectl_deploy_container
+  notify:
+    - restart-simplectl-server
+
+- name: MAIN | Copy docker-compose specification
+  ansible.builtin.copy:
+    src: "{{ role_path }}/../../../docker-compose.yml"
+    dest: "{{ simplectl_compose_file }}"
+    mode: "0640"
+    owner: "{{ simplectl_user }}"
+    group: "{{ simplectl_user }}"
+  when: simplectl_deploy_container
+  notify:
+    - restart-simplectl-server
+
+- name: MAIN | Verify Docker archive exists
+  ansible.builtin.stat:
+    path: "{{ simplectl_docker_archive_path }}"
+  register: simplectl_docker_archive_stat
+  when: simplectl_deploy_container
+
+- name: MAIN | Fail when archive is missing
+  ansible.builtin.fail:
+    msg: "Expected Docker archive at {{ simplectl_docker_archive_path }} but none was found."
+  when:
+    - simplectl_deploy_container
+    - not simplectl_docker_archive_stat.stat.exists
+
+- name: MAIN | Remove existing remote docker archive
+  ansible.builtin.file:
+    path: "{{ simplectl_docker_archive_path }}"
+    state: absent
+  when: simplectl_deploy_container
+
+- name: MAIN | Transfer server docker archive to target
+  ansible.builtin.copy:
+    src: "{{ simplectl_docker_archive_local_path }}"
+    dest: "{{ simplectl_docker_archive_path }}"
+    mode: "0640"
+    owner: "{{ simplectl_user }}"
+    group: "{{ simplectl_user }}"
+  when: simplectl_deploy_container
+
+- name: MAIN | Load Simplectl Docker image
+  community.docker.docker_image:
+    name: "{{ simplectl_docker_image_name }}"
+    tag: "{{ simplectl_docker_image_tag }}"
+    load_path: "{{ simplectl_docker_archive_path }}"
+    source: load
+  when: simplectl_deploy_container
+  notify:
+    - restart-simplectl-server
+
+- name: MAIN | Remove Simplectl Docker archive after load
+  ansible.builtin.file:
+    path: "{{ simplectl_docker_archive_path }}"
+    state: absent
+  when: simplectl_deploy_container
+
+- name: MAIN | Gather Simplectl images beyond retention window
+  ansible.builtin.shell: |
+    set -o pipefail
+    repo="{{ simplectl_docker_image_name }}"
+    count="{{ simplectl_image_retain_count }}"
+    images="$(docker image ls "${repo}" --format '{{"{{"}}.Repository{{"}}"}}:{{"{{"}}.Tag{{"}}"}} {{"{{"}}.CreatedAt{{"}}"}} {{"{{"}}.ID{{"}}"}}' | grep -v ':<none>$')"
+    echo "${images}" | sort -k2r | tail -n +$((count + 1)) | awk '{print $1}'
+  args:
+    executable: /bin/bash
+  register: simplectl_image_retention
+  changed_when: false
+  when: simplectl_deploy_container
+
+- name: MAIN | Remove old Simplectl images
+  ansible.builtin.shell: |
+    set -o pipefail
+    docker image rm "{{ item }}" || true
+  args:
+    executable: /bin/bash
+  loop: "{{ simplectl_image_retention.stdout_lines }}"
+  when:
+    - simplectl_deploy_container
+    - simplectl_image_retention.stdout | default("") | length > 0
+
+- name: MAIN | Ensure Simplectl docker-compose stack is running
+  community.docker.docker_compose_v2:
+    project_src: "{{ simplectl_compose_project_path }}"
+    project_name: "{{ simplectl_compose_project_name }}"
+    files:
+      - "{{ simplectl_compose_file | basename }}"
+    state: present
+    remove_orphans: true
+  when: simplectl_deploy_container
+  notify:
+    - restart-simplectl-server
+
+- name: MAIN | Deploy certbot management script
+  ansible.builtin.template:
+    src: usr/local/bin/simplectl_manage_certs.sh.j2
+    dest: "{{ simplectl_certbot_script_path }}"
+    mode: "0755"
+    owner: root
+    group: root
+
+- name: MAIN | Deploy certbot systemd service
+  ansible.builtin.template:
+    src: etc/systemd/system/simplectl-certbot.service.j2
+    dest: /etc/systemd/system/simplectl-certbot.service
+    mode: "0644"
+    owner: root
+    group: root
+  notify:
+    - reload-systemd
+
+- name: MAIN | Deploy certbot systemd timer
+  ansible.builtin.template:
+    src: etc/systemd/system/simplectl-certbot.timer.j2
+    dest: /etc/systemd/system/simplectl-certbot.timer
+    mode: "0644"
+    owner: root
+    group: root
+  notify:
+    - reload-systemd
+
+- name: MAIN | Ensure certbot timer active
+  ansible.builtin.systemd:
+    name: simplectl-certbot.timer
+    state: started
+    enabled: true
+
+- name: MAIN | Check for existing certificate
+  ansible.builtin.stat:
+    path: "{{ simplectl_letsencrypt_conf_path }}/live/{{ simplectl_nginx_server_name }}/fullchain.pem"
+  register: simplectl_certificate
+
+- name: MAIN | Issue initial certificate if missing
+  ansible.builtin.command:
+    cmd: "{{ simplectl_certbot_script_path }} issue"
+    creates: "{{ simplectl_letsencrypt_conf_path }}/live/{{ simplectl_nginx_server_name }}/fullchain.pem"
+  when: not simplectl_certificate.stat.exists

@@ -1,0 +1,18 @@
+---
+# Path: ansible/roles/simplectl/molecule/default/converge.yml
+# Description: Converge the Simplectl role in a Molecule scenario.
+- name: Converge
+  hosts: all
+  become: true
+  become_method: ansible.builtin.su
+  vars:
+    simplectl_deploy_container: false
+    simplectl_secret_key: molecule-secret
+  tasks:
+    - name: Bootstrap Python
+      ansible.builtin.shell: apt update && apt install -y python3-full python3-packaging python3-virtualenv
+      changed_when: false
+
+    - name: Include role
+      ansible.builtin.include_role:
+        name: simplectl

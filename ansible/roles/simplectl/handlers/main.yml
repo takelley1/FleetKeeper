@@ -1,0 +1,27 @@
+# Path: ansible/roles/simplectl/handlers/main.yml
+# Description: Define handler actions for Simplectl Ansible role.
+# yamllint disable
+
+- name: HANDLERS | Restart Simplectl docker-compose stack
+  community.docker.docker_compose_v2:
+    project_src: "{{ simplectl_compose_project_path }}"
+    project_name: "{{ simplectl_compose_project_name }}"
+    files:
+      - "{{ simplectl_compose_file | basename }}"
+    state: restarted
+  listen: restart-simplectl-server
+  when: simplectl_deploy_container
+
+- name: HANDLERS | Restart nginx
+  ansible.builtin.systemd:
+    name: nginx.service
+    state: restarted
+    enabled: true
+    masked: false
+    daemon_reload: true
+  listen: restart-simplectl-server
+
+- name: HANDLERS | Reload systemd
+  ansible.builtin.systemd:
+    daemon_reload: true
+  listen: reload-systemd

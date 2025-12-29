@@ -1,0 +1,38 @@
+# Path: ansible/roles/simplectl/templates/etc/systemd/system/simplectl-certbot.service.j2
+# Description: systemd unit for automated Simplectl certificate renewals with hardening.
+[Unit]
+Description=Renew Simplectl TLS certificates
+After=network-online.target docker.service
+Wants=network-online.target docker.service
+
+[Service]
+Type=oneshot
+ExecStart={{ simplectl_certbot_script_path }} renew
+Nice=10
+Environment="PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ProtectControlGroups=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectKernelLogs=true
+ProtectClock=true
+ProtectHostname=true
+LockPersonality=true
+NoNewPrivileges=true
+RestrictSUIDSGID=true
+RestrictRealtime=true
+RestrictNamespaces=true
+SystemCallErrorNumber=EPERM
+SystemCallFilter=~@mount @swap
+CapabilityBoundingSet=
+AmbientCapabilities=
+ReadWritePaths={{ simplectl_letsencrypt_conf_path }} {{ simplectl_letsencrypt_www_path }} /var/run/docker.sock
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+IPAddressDeny=none
+ProtectProc=invisible
+ProcSubset=pid
+
+[Install]
+WantedBy=multi-user.target

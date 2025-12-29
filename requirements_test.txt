@@ -1,0 +1,9 @@
+-r ./requirements.txt
+boto3
+botocore
+codespell
+coverage
+ruff
+pytest
+selenium
+yamllint

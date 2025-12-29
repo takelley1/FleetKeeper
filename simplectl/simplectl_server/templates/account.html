@@ -1,0 +1,59 @@
+{# Path: simplectl/simplectl_server/templates/account.html #}
+{# Description: Render account profile details for Simplectl. #}
+{% extends "home.html" %}
+{% block title %}Account{% endblock %}
+
+{% block content %}
+<div class="mx-auto max-w-3xl space-y-6">
+  <section class="rounded-xl border border-white/10 bg-gray-800/70 p-6 shadow backdrop-blur">
+    <div class="flex flex-wrap items-start justify-between gap-4">
+      <div>
+        <h1 class="text-2xl font-semibold tracking-tight text-white">Account</h1>
+        <p class="text-sm text-gray-400">Profile details for your Simplectl user.</p>
+      </div>
+    </div>
+    <dl class="mt-6 grid gap-4 sm:grid-cols-2">
+      <div class="rounded-lg border border-white/10 bg-white/5 p-4">
+        <dt class="text-xs uppercase tracking-wide text-gray-400">Username</dt>
+        <dd class="mt-1 text-sm font-medium text-white">{{ user.username }}</dd>
+      </div>
+      <div class="rounded-lg border border-white/10 bg-white/5 p-4">
+        <dt class="text-xs uppercase tracking-wide text-gray-400">Email</dt>
+        <dd class="mt-1 text-sm font-medium text-white">{{ user.email|default:"Not set" }}</dd>
+      </div>
+    </dl>
+  </section>
+  <section class="rounded-xl border border-white/10 bg-gray-800/70 p-6 shadow backdrop-blur">
+    <div class="flex flex-wrap items-start justify-between gap-4">
+      <div>
+        <h2 class="text-xl font-semibold tracking-tight text-white">Enrollment token</h2>
+        <p class="text-sm text-gray-400">
+          Use this token to register new hosts. Rotate it if it ever leaks.
+        </p>
+      </div>
+      <form method="post" action="{% url 'rotate_enrollment_token' %}">
+        {% csrf_token %}
+        <button type="submit"
+                class="inline-flex items-center rounded-lg border border-white/10 bg-white/10 px-4 py-2 text-sm font-semibold text-gray-200 transition hover:bg-white/20 focus:outline-none focus-visible:ring-2 focus-visible:ring-green-500/60">
+          Rotate token
+        </button>
+      </form>
+    </div>
+    <div class="mt-6 rounded-lg border border-white/10 bg-gray-900/60 px-4 py-3">
+      <p class="text-xs uppercase tracking-wide text-gray-400">Enrollment token</p>
+      {% if token_value %}
+        <p class="mt-2 break-all font-mono text-sm text-green-200">{{ token_value }}</p>
+        <p class="mt-2 text-xs text-gray-400">Copy it now. It will not be shown again.</p>
+      {% else %}
+        <p class="mt-2 font-mono text-sm text-gray-200">{{ token_prefix }}******</p>
+      {% endif %}
+    </div>
+    <div class="mt-6 rounded-lg border border-white/10 bg-gray-900/60 px-4 py-3">
+      <p class="text-xs uppercase tracking-wide text-gray-400">Install command</p>
+      <p class="mt-2 break-all font-mono text-xs text-green-200">
+        curl https://simplectl.io/install.sh | bash "{{ token_value|default:'YOUR_TOKEN' }}"
+      </p>
+    </div>
+  </section>
+</div>
+{% endblock %}

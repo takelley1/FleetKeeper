@@ -1,0 +1,11 @@
+---
+# Path: ansible/roles/simplectl/meta/main.yml
+# Description: Define Ansible Galaxy metadata for the Simplectl role.
+
+galaxy_info:
+  role_name: simplectl
+  description: Install and configure the Simplectl server control plane
+  namespace: takelley1
+  author: Austin Kelley
+  license: none
+  min_ansible_version: "2.9"

@@ -1,0 +1,59 @@
+---
+# Path: ansible/roles/simplectl/defaults/main.yml
+# Description: Define default variables for Simplectl server deployment.
+
+# Path to directory containing persistent application state (volumes, archives).
+simplectl_app_path: /opt/simplectl
+
+# The user/group that Simplectl-related processes will run as.
+simplectl_user: simplectl
+
+# Container deployment controls.
+simplectl_deploy_container: true
+simplectl_container_name: simplectl_server
+simplectl_docker_image_name: simplectl/server
+simplectl_docker_image_tag: latest
+simplectl_docker_archive_path: /tmp/simplectl-server-image.tar
+simplectl_docker_archive_local_path: ""
+simplectl_container_port: 80
+simplectl_host_port: 80
+
+# Persistent volume paths.
+simplectl_data_volume_host_path: "{{ simplectl_app_path }}/data"
+simplectl_letsencrypt_conf_path: "{{ simplectl_app_path }}/letsencrypt/conf"
+simplectl_letsencrypt_www_path: "{{ simplectl_app_path }}/letsencrypt/www"
+
+# Environment defaults for the container runtime.
+simplectl_secret_key: changeme
+simplectl_email_host_password: changeme
+simplectl_allow_user_signup: false
+simplectl_log_level: INFO
+simplectl_docker_env_defaults:
+  SIMPLECTL_SECRET_KEY: "{{ simplectl_secret_key }}"
+  SIMPLECTL_DEBUG: "false"
+  SIMPLECTL_ALLOWED_HOSTS: "{{ simplectl_nginx_server_name }},www.{{ simplectl_nginx_server_name }}"
+  SIMPLECTL_DB_ENGINE: django.db.backends.sqlite3
+  SIMPLECTL_DB_NAME: /data/db.sqlite3
+  SIMPLECTL_EMAIL_HOST_PASSWORD: "{{ simplectl_email_host_password }}"
+  SIMPLECTL_ALLOW_USER_SIGNUP: "{{ simplectl_allow_user_signup | ternary('true', 'false') }}"
+  SIMPLECTL_LOG_LEVEL: "{{ simplectl_log_level }}"
+simplectl_docker_env_overrides: {}
+simplectl_docker_environment: "{{ simplectl_docker_env_defaults | combine(simplectl_docker_env_overrides, recursive=True) }}"
+simplectl_compose_project_path: "{{ simplectl_app_path }}"
+simplectl_compose_file: "{{ simplectl_compose_project_path }}/docker-compose.yml"
+simplectl_compose_env_file: "{{ simplectl_compose_project_path }}/.env"
+simplectl_compose_project_name: simplectl
+
+# Nginx defaults for TLS termination + proxying to the container.
+simplectl_nginx_worker_connections: 1024
+simplectl_nginx_server_name: simplectl.com
+simplectl_nginx_container_name: simplectl-nginx
+
+# TLS certificate automation.
+simplectl_certbot_email: admin@simplectl.com
+simplectl_certbot_include_www: true
+simplectl_certbot_staging: false
+simplectl_certbot_script_path: /usr/local/bin/simplectl_manage_certs.sh
+
+# Image retention controls.
+simplectl_image_retain_count: 3

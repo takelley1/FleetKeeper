@@ -1,0 +1,17 @@
+{# Path: simplectl/simplectl_server/templates/components/error_alert.html #}
+{# Description: Shared alert component for displaying error messages in forms. #}
+<div class="mt-2 mb-4 flex items-start gap-3 rounded-md border border-red-500/40 bg-red-500/10 px-4 py-3 text-sm text-red-200" role="alert" aria-live="assertive">
+  <span class="sr-only">Error:</span>
+  <svg class="h-5 w-5 shrink-0 text-red-300" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+    <path fill-rule="evenodd" d="M10 1.5a8.5 8.5 0 100 17 8.5 8.5 0 000-17zm0 5a.75.75 0 01.75.75v3.5a.75.75 0 01-1.5 0v-3.5A.75.75 0 0110 6.5zm0 8a1 1 0 100-2 1 1 0 000 2z" clip-rule="evenodd"/>
+  </svg>
+  <div class="space-y-1 text-sm leading-snug text-red-100">
+    {% if messages %}
+      {% for message in messages %}
+        <p class="{% if preserve_breaks %}whitespace-pre-line{% else %}whitespace-normal{% endif %}">{{ message }}</p>
+      {% endfor %}
+    {% elif message %}
+      <p class="{% if preserve_breaks %}whitespace-pre-line{% else %}whitespace-normal{% endif %}">{{ message }}</p>
+    {% endif %}
+  </div>
+</div>

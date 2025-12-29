@@ -1,0 +1,49 @@
+{# Path: simplectl/simplectl_server/templates/components/marketing_nav.html #}
+{# Description: Shared top navigation for marketing-facing pages. #}
+<nav class="sticky top-0 z-20 backdrop-blur bg-gray-900/70 border-b border-white/10">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    {% url 'landing' as landing_url %}
+    <div class="flex h-16 items-center gap-4">
+      <a href="/" class="flex items-center gap-2" aria-label="Simplectl home">
+        <svg viewBox="0 0 24 24" class="h-8 w-8 text-green-500" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <path d="M12 2l7 4v6c0 5-3.5 9-7 10-3.5-1-7-5-7-10V6l7-4z" fill="currentColor"/>
+          <path d="M10 9l3 3-3 3" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+        </svg>
+        <span class="text-lg font-semibold tracking-wide">Simplectl</span>
+      </a>
+      <div class="hidden md:flex flex-1 items-center gap-6 text-sm ml-6">
+        <a href="{% if active_page == 'landing' %}#features{% else %}{{ landing_url }}#features{% endif %}"
+           class="text-gray-300 transition hover:text-white"
+           data-testid="nav-features-link">
+          Features
+        </a>
+        <a href="{% if active_page == 'landing' %}#how-it-works{% else %}{{ landing_url }}#how-it-works{% endif %}"
+           class="text-gray-300 transition hover:text-white"
+           data-testid="nav-how-link">
+          How it works
+        </a>
+        <a href="{% if active_page == 'landing' %}#security{% else %}{{ landing_url }}#security{% endif %}"
+           class="text-gray-300 transition hover:text-white"
+           data-testid="nav-security-link">
+          Security
+        </a>
+      </div>
+      <div class="ml-auto flex items-center gap-3" data-testid="nav-auth-actions">
+        {% if user.is_authenticated %}
+          <a href="{% url 'home' %}"
+             class="inline-flex items-center rounded-lg border border-white/10 bg-green-600/20 px-4 py-2 text-sm font-semibold text-green-200 transition hover:bg-green-600/30 focus:outline-none focus-visible:ring-2 focus-visible:ring-green-500/60"
+             data-testid="nav-dashboard-link">
+            Open dashboard
+          </a>
+        {% else %}
+          <a href="{% url 'signup' %}" class="text-gray-300 transition hover:text-white" data-testid="nav-signup-link">Sign up</a>
+          <a href="{% url 'login' %}"
+             class="inline-flex items-center justify-center rounded-lg border border-white/10 bg-white/10 px-5 py-3 text-sm font-semibold text-gray-200 transition hover:bg-white/20 focus:outline-none focus-visible:ring-2 focus-visible:ring-gray-400/60"
+             data-testid="nav-login-link">
+            Log in
+          </a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</nav>

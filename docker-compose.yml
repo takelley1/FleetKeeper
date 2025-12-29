@@ -1,0 +1,173 @@
+# Path: docker-compose.yml
+# Description: Define Simplectl server and helper containers for local orchestration.
+---
+version: "3.9"
+
+services:
+  simplectl-server:
+    image: ${SIMPLECTL_SERVER_IMAGE:-simplectl/server:latest}
+    container_name: simplectl_server
+    environment:
+      # Django settings module to load.
+      DJANGO_SETTINGS_MODULE: simplectl.settings
+      # Secret key for Django crypto; replace in production.
+      SIMPLECTL_SECRET_KEY: ${SIMPLECTL_SECRET_KEY:-change-me-in-prod}
+      # Comma-separated hostnames allowed by Django.
+      SIMPLECTL_ALLOWED_HOSTS: ${SIMPLECTL_ALLOWED_HOSTS:-simplectl.local,www.simplectl.local}
+      # Enable Django DEBUG mode; keep false in production.
+      SIMPLECTL_DEBUG: ${SIMPLECTL_DEBUG:-false}
+      # Force secure session and CSRF cookies when true.
+      SIMPLECTL_SECURE_COOKIES: ${SIMPLECTL_SECURE_COOKIES:-true}
+      # Force HTTPS redirects when true.
+      SIMPLECTL_FORCE_HTTPS: ${SIMPLECTL_FORCE_HTTPS:-true}
+      # Trusted origins for CSRF protection.
+      SIMPLECTL_CSRF_TRUSTED_ORIGINS: >-
+        ${SIMPLECTL_CSRF_TRUSTED_ORIGINS:-https://simplectl.local,https://www.simplectl.local}
+      # Content Security Policy override string.
+      SIMPLECTL_CONTENT_SECURITY_POLICY: ${SIMPLECTL_CONTENT_SECURITY_POLICY:-}
+      # Allow user signup when true.
+      SIMPLECTL_ALLOW_USER_SIGNUP: ${SIMPLECTL_ALLOW_USER_SIGNUP:-false}
+      # Django database engine; defaults to sqlite3.
+      SIMPLECTL_DB_ENGINE: ${SIMPLECTL_DB_ENGINE:-django.db.backends.sqlite3}
+      # Database name or path; defaults to persisted sqlite.
+      SIMPLECTL_DB_NAME: /data/db.sqlite3
+      SIMPLECTL_DB_USER: ${SIMPLECTL_DB_USER:-}
+      SIMPLECTL_DB_PASSWORD: ${SIMPLECTL_DB_PASSWORD:-}
+      SIMPLECTL_DB_HOST: ${SIMPLECTL_DB_HOST:-}
+      SIMPLECTL_DB_PORT: ${SIMPLECTL_DB_PORT:-}
+      # Django email backend to use.
+      SIMPLECTL_EMAIL_BACKEND: >-
+        ${SIMPLECTL_EMAIL_BACKEND:-django.core.mail.backends.smtp.EmailBackend}
+      # SMTP host for outbound email.
+      SIMPLECTL_EMAIL_HOST: ${SIMPLECTL_EMAIL_HOST:-smtp.example.com}
+      # SMTP port for outbound email.
+      SIMPLECTL_EMAIL_PORT: ${SIMPLECTL_EMAIL_PORT:-587}
+      # SMTP username for outbound email.
+      SIMPLECTL_EMAIL_HOST_USER: ${SIMPLECTL_EMAIL_HOST_USER:-noreply@example.com}
+      # SMTP password for outbound email.
+      SIMPLECTL_EMAIL_HOST_PASSWORD: ${SIMPLECTL_EMAIL_HOST_PASSWORD:-change-me}
+      # Enable TLS for SMTP connections.
+      SIMPLECTL_EMAIL_USE_TLS: ${SIMPLECTL_EMAIL_USE_TLS:-true}
+      # Enable SSL for SMTP connections.
+      SIMPLECTL_EMAIL_USE_SSL: ${SIMPLECTL_EMAIL_USE_SSL:-false}
+      # Timeout in seconds for email operations.
+      SIMPLECTL_EMAIL_TIMEOUT: ${SIMPLECTL_EMAIL_TIMEOUT:-30}
+      # Default From header for outbound email.
+      SIMPLECTL_DEFAULT_FROM_EMAIL: ${SIMPLECTL_DEFAULT_FROM_EMAIL:-Simplectl <noreply@example.com>}
+      # Log level for Django and app logs.
+      SIMPLECTL_LOG_LEVEL: ${SIMPLECTL_LOG_LEVEL:-INFO}
+      # Skip migrations during startup when true.
+      SIMPLECTL_SKIP_MIGRATIONS: ${SIMPLECTL_SKIP_MIGRATIONS:-false}
+      # Skip collectstatic during startup when true.
+      SIMPLECTL_SKIP_COLLECTSTATIC: ${SIMPLECTL_SKIP_COLLECTSTATIC:-false}
+      # Gunicorn bind address or socket path.
+      SIMPLECTL_GUNICORN_BIND: unix:/run/gunicorn/gunicorn.sock
+      # Extra arguments to pass to Gunicorn.
+      SIMPLECTL_GUNICORN_EXTRA_ARGS: --config /app/deploy/gunicorn/gunicorn.conf.py
+      # Gunicorn worker count.
+      SIMPLECTL_GUNICORN_WORKERS: ${SIMPLECTL_GUNICORN_WORKERS:-3}
+      # Server port when binding to TCP.
+      SIMPLECTL_SERVER_PORT: ${SIMPLECTL_SERVER_PORT:-8000}
+    depends_on:
+      - litestream
+    volumes:
+      - simplectl-data:/data:rw
+      - simplectl-staticfiles:/app/simplectl/staticfiles:rw
+      - gunicorn-socket:/run/gunicorn:rw
+    restart: unless-stopped
+
+  nginx:
+    image: nginx:1.29.3
+    container_name: simplectl_nginx
+    depends_on:
+      - simplectl-server
+    ports:
+      - "${SIMPLECTL_HTTP_PORT:-8080}:80"
+    environment:
+      # Server name used by nginx virtual host.
+      SIMPLECTL_NGINX_SERVER_NAME: ${SIMPLECTL_NGINX_SERVER_NAME:-simplectl.local}
+      # Max simultaneous nginx worker connections.
+      SIMPLECTL_NGINX_WORKER_CONNECTIONS: ${SIMPLECTL_NGINX_WORKER_CONNECTIONS:-1024}
+      # Path to the fullchain TLS cert for nginx.
+      SIMPLECTL_NGINX_SSL_CERT_PATH: >-
+        /etc/letsencrypt/live/${SIMPLECTL_NGINX_SERVER_NAME:-simplectl.local}/fullchain.pem
+      # Path to the TLS private key for nginx.
+      SIMPLECTL_NGINX_SSL_KEY_PATH: >-
+        /etc/letsencrypt/live/${SIMPLECTL_NGINX_SERVER_NAME:-simplectl.local}/privkey.pem
+    volumes:
+      - gunicorn-socket:/run/gunicorn:rw
+      - simplectl-staticfiles:/usr/share/nginx/html/static:ro
+      - ./deploy/nginx/default.conf:/etc/nginx/templates/default.conf:ro
+      - type: bind
+        source: ${SIMPLECTL_LETSENCRYPT_CONF_PATH:-./.letsencrypt/conf}
+        target: /etc/letsencrypt
+        read_only: true
+      - type: bind
+        source: ${SIMPLECTL_LETSENCRYPT_WWW_PATH:-./.letsencrypt/www}
+        target: /var/www/certbot
+        read_only: true
+    restart: unless-stopped
+
+  # SQLite database streaming replication to object storage.
+  litestream:
+    image: litestream/litestream:0.5.2
+    container_name: simplectl_litestream
+    environment:
+      # Path to the sqlite database file to replicate.
+      SQLITE_DB_PATH: /data/db.sqlite3
+      # GCS bucket name for litestream replicas.
+      LITESTREAM_GCS_BUCKET: ${LITESTREAM_GCS_BUCKET:-}
+      # Remote replica path inside the GCS bucket.
+      LITESTREAM_GCS_REPLICA_PATH: >-
+        ${LITESTREAM_GCS_REPLICA_PATH:-/backups/simplectl/db.sqlite3}
+      # GCS region for litestream writes.
+      LITESTREAM_GCS_REGION: ${LITESTREAM_GCS_REGION:-auto}
+      # Endpoint for the GCS-compatible API.
+      LITESTREAM_GCS_ENDPOINT: ${LITESTREAM_GCS_ENDPOINT:-https://storage.googleapis.com}
+      # Access key ID for the GCS-compatible credentials.
+      LITESTREAM_GCS_ACCESS_KEY_ID: ${LITESTREAM_GCS_ACCESS_KEY_ID:-}
+      # Secret access key for the GCS-compatible credentials.
+      LITESTREAM_GCS_SECRET_ACCESS_KEY: ${LITESTREAM_GCS_SECRET_ACCESS_KEY:-}
+      # Session token for temporary GCS credentials.
+      LITESTREAM_GCS_SESSION_TOKEN: ${LITESTREAM_GCS_SESSION_TOKEN:-}
+    volumes:
+      - simplectl-data:/data:rw
+      - ./deploy/litestream/litestream.yml:/etc/litestream.yml:ro
+      - ./deploy/litestream/entrypoint.sh:/litestream_entrypoint.sh:ro
+    entrypoint: "/litestream_entrypoint.sh"
+    restart: unless-stopped
+
+  # Local monitoring and alerting stack.
+  netdata:
+    image: netdata/netdata:2.8.0
+    container_name: simplectl_netdata
+    pid: host
+    network_mode: host
+    cap_add:
+      - SYS_PTRACE
+      - SYS_ADMIN
+    security_opt:
+      - apparmor:unconfined
+    volumes:
+      - netdataconfig:/etc/netdata
+      - netdatalib:/var/lib/netdata
+      - netdatacache:/var/cache/netdata
+      - /:/host/root:ro,rslave
+      - /etc/passwd:/host/etc/passwd:ro
+      - /etc/group:/host/etc/group:ro
+      - /etc/localtime:/etc/localtime:ro
+      - /proc:/host/proc:ro
+      - /sys:/host/sys:ro
+      - /etc/os-release:/host/etc/os-release:ro
+      - /var/log:/host/var/log:ro
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - /run/dbus:/run/dbus:ro
+    restart: unless-stopped
+
+volumes:
+  simplectl-data:
+  simplectl-staticfiles:
+  gunicorn-socket:
+  netdataconfig:
+  netdatalib:
+  netdatacache:

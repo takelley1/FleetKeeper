@@ -1,0 +1,216 @@
+{# Path: simplectl/simplectl_server/templates/objects/view_host.html #}
+{# Description: Render Simplectl host detail with metrics and jobs. #}
+{% extends "home.html" %}
+{% block title %}Host {{ host.hostname }}{% endblock %}
+
+{% block content %}
+<div class="mx-auto max-w-5xl space-y-8">
+  <section class="rounded-xl border border-white/10 bg-gray-800/70 p-6 shadow backdrop-blur">
+    <div class="flex flex-wrap items-center justify-between gap-4">
+      <div>
+        <h1 class="text-2xl font-semibold tracking-tight text-white">{{ host.hostname }}</h1>
+        <p class="text-sm text-gray-400">{{ host.environment|default:"Unspecified" }}</p>
+      </div>
+      <span class="rounded-full border border-white/10 bg-white/10 px-3 py-1 text-xs uppercase tracking-wide text-gray-200">
+        {{ host.status }}
+      </span>
+    </div>
+  </section>
+
+  <section class="rounded-xl border border-white/10 bg-gray-800/70 p-6 shadow backdrop-blur">
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <h3 class="text-sm font-semibold text-gray-200">Quick actions</h3>
+        <p class="text-sm text-gray-400">Run commands or apply updates immediately.</p>
+      </div>
+    </div>
+    <div class="mt-4 grid gap-4 lg:grid-cols-2">
+      <form method="post" action="{% url 'run_host_command' host.hostname %}" class="space-y-3">
+        {% csrf_token %}
+        <label for="id_command" class="block text-xs uppercase tracking-wide text-gray-400">
+          Run command
+        </label>
+        {{ command_form.command }}
+        <button type="submit"
+                class="inline-flex items-center rounded-md border border-white/10 bg-green-600/20 px-4 py-2 text-sm font-semibold text-green-200 transition hover:bg-green-600/30 focus:outline-none focus-visible:ring-2 focus-visible:ring-green-500/60">
+          Run now
+        </button>
+      </form>
+      <div class="space-y-3">
+        <p class="text-xs uppercase tracking-wide text-gray-400">Package updates</p>
+        <div class="flex flex-wrap gap-3">
+          <form method="post" action="{% url 'update_host_packages' host.hostname %}">
+            {% csrf_token %}
+            <button type="submit"
+                    class="inline-flex items-center rounded-md border border-white/10 bg-white/10 px-4 py-2 text-sm font-semibold text-gray-200 transition hover:bg-white/20 focus:outline-none focus-visible:ring-2 focus-visible:ring-green-500/60">
+              Update packages
+            </button>
+          </form>
+          <form method="post" action="{% url 'update_host_packages' host.hostname %}">
+            {% csrf_token %}
+            <input type="hidden" name="security_only" value="1">
+            <button type="submit"
+                    class="inline-flex items-center rounded-md border border-white/10 bg-white/10 px-4 py-2 text-sm font-semibold text-gray-200 transition hover:bg-white/20 focus:outline-none focus-visible:ring-2 focus-visible:ring-green-500/60">
+              Security updates only
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="rounded-xl border border-white/10 bg-gray-800/70 p-6 shadow backdrop-blur">
+    <h3 class="text-sm font-semibold text-gray-200">System snapshot</h3>
+    <div class="mt-4 grid gap-4 lg:grid-cols-2">
+      <div class="rounded-lg border border-white/10 bg-white/5 px-4 py-3">
+        <dl class="divide-y divide-white/10 text-sm text-gray-300">
+          <div class="flex items-center justify-between py-2">
+            <dt class="text-gray-400">OS version</dt>
+            <dd class="text-gray-100">{{ host.os_version_label }}</dd>
+          </div>
+          <div class="flex items-center justify-between py-2">
+            <dt class="text-gray-400">CPU cores</dt>
+            <dd class="text-gray-100">{{ host.cpu_cores_label }}</dd>
+          </div>
+          <div class="flex items-center justify-between py-2">
+            <dt class="text-gray-400">Total RAM</dt>
+            <dd class="text-gray-100">{{ host.total_memory_label }}</dd>
+          </div>
+          <div class="flex items-center justify-between py-2">
+            <dt class="text-gray-400">CPU usage</dt>
+            <dd class="text-gray-100">
+              {{ host.cpu_percent_label }}{% if host.cpu_percent_label != "-" %}%{% endif %}
+            </dd>
+          </div>
+          <div class="flex items-center justify-between py-2">
+            <dt class="text-gray-400">RAM usage</dt>
+            <dd class="text-gray-100">
+              {{ host.memory_percent_label }}{% if host.memory_percent_label != "-" %}%{% endif %}
+            </dd>
+          </div>
+        </dl>
+      </div>
+      <div class="rounded-lg border border-white/10 bg-white/5 px-4 py-3">
+        <dl class="divide-y divide-white/10 text-sm text-gray-300">
+          <div class="flex items-center justify-between py-2">
+            <dt class="text-gray-400">Disk usage</dt>
+            <dd class="text-gray-100">{{ host.disk_usage_label }}</dd>
+          </div>
+          <div class="flex items-center justify-between py-2">
+            <dt class="text-gray-400">Disk usage %</dt>
+            <dd class="text-gray-100">
+              {{ host.disk_percent_label }}{% if host.disk_percent_label != "-" %}%{% endif %}
+            </dd>
+          </div>
+          <div class="flex items-center justify-between py-2">
+            <dt class="text-gray-400">Disk read</dt>
+            <dd class="text-gray-100">{{ host.disk_read_bytes_label }}</dd>
+          </div>
+          <div class="flex items-center justify-between py-2">
+            <dt class="text-gray-400">Disk write</dt>
+            <dd class="text-gray-100">{{ host.disk_write_bytes_label }}</dd>
+          </div>
+          <div class="flex items-center justify-between py-2">
+            <dt class="text-gray-400">Pending updates</dt>
+            <dd class="text-gray-100">{{ host.packages_pending_updates_label }}</dd>
+          </div>
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  <section class="rounded-xl border border-white/10 bg-gray-800/70 p-6 shadow backdrop-blur">
+    <h3 class="text-sm font-semibold text-gray-200">Package versions</h3>
+    {% if host.package_versions %}
+      <div class="mt-4 overflow-x-auto">
+        <table class="display w-full text-left text-sm text-gray-200">
+          <thead class="text-xs uppercase tracking-wide text-gray-400">
+            <tr>
+              <th scope="col" class="px-3 py-3">Package</th>
+              <th scope="col" class="px-3 py-3">Version</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for name, version in host.package_versions.items %}
+              <tr class="border-t border-white/5">
+                <td class="px-3 py-3">{{ name }}</td>
+                <td class="px-3 py-3">{{ version }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <p class="mt-3 text-sm text-gray-400">No package versions have been reported yet.</p>
+    {% endif %}
+  </section>
+
+  <section class="rounded-xl border border-white/10 bg-gray-800/70 p-6 shadow backdrop-blur">
+    <h3 class="text-sm font-semibold text-gray-200">Recent metrics</h3>
+    {% if recent_metrics %}
+      <div class="mt-4 overflow-x-auto">
+        <table class="display w-full text-left text-sm text-gray-200">
+          <thead class="text-xs uppercase tracking-wide text-gray-400">
+            <tr>
+              <th scope="col" class="px-3 py-3">Collected</th>
+              <th scope="col" class="px-3 py-3">CPU %</th>
+              <th scope="col" class="px-3 py-3">Memory %</th>
+              <th scope="col" class="px-3 py-3">Updates</th>
+              <th scope="col" class="px-3 py-3">Disk %</th>
+              <th scope="col" class="px-3 py-3">Load</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for metric in recent_metrics %}
+              <tr class="border-t border-white/5">
+                <td class="px-3 py-3">{{ metric.collected_at|date:"Y-m-d H:i:s" }}</td>
+                <td class="px-3 py-3">{{ metric.cpu_percent|default:"-" }}</td>
+                <td class="px-3 py-3">{{ metric.memory_percent|default:"-" }}</td>
+                <td class="px-3 py-3">{{ metric.packages_pending_updates|default:"-" }}</td>
+                <td class="px-3 py-3">{{ metric.disk_percent|default:"-" }}</td>
+                <td class="px-3 py-3">{{ metric.load_1|default:"-" }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <p class="mt-3 text-sm text-gray-400">No metrics have been reported yet.</p>
+    {% endif %}
+  </section>
+
+  <section class="rounded-xl border border-white/10 bg-gray-800/70 p-6 shadow backdrop-blur">
+    <h3 class="text-sm font-semibold text-gray-200">Recent actions</h3>
+    {% if recent_jobs %}
+      <div class="mt-4 overflow-x-auto">
+        <table class="display w-full text-left text-sm text-gray-200">
+          <thead class="text-xs uppercase tracking-wide text-gray-400">
+            <tr>
+              <th scope="col" class="px-3 py-3">Created</th>
+              <th scope="col" class="px-3 py-3">Action</th>
+              <th scope="col" class="px-3 py-3">Status</th>
+              <th scope="col" class="px-3 py-3">Details</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for job in recent_jobs %}
+              <tr class="border-t border-white/5">
+                <td class="px-3 py-3">{{ job.created_at|date:"Y-m-d H:i:s" }}</td>
+                <td class="px-3 py-3">{{ job.job_type }}</td>
+                <td class="px-3 py-3">{{ job.status }}</td>
+                <td class="px-3 py-3">
+                  <a href="{% url 'view_job' job.id %}" class="inline-flex items-center rounded-md border border-white/10 bg-white/10 px-3 py-1 text-xs font-semibold uppercase tracking-wide text-gray-100 hover:bg-white/20">
+                    View output
+                  </a>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <p class="mt-3 text-sm text-gray-400">No actions have been queued yet.</p>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

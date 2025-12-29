@@ -1,0 +1,59 @@
+{# Path: simplectl/simplectl_server/templates/login.html #}
+{# Description: Render the Simplectl login form. #}
+{% extends "base.html" %}
+{% block title %}Login{% endblock %}
+
+{% block navbar %}
+  {% include "components/marketing_nav.html" with active_page="login" %}
+{% endblock %}
+
+{% block content %}
+<div class="mx-auto flex min-h-[60vh] w-full max-w-lg items-start justify-center pt-24">
+  <section class="w-full rounded-xl border border-white/10 bg-gray-800/70 p-6 shadow backdrop-blur">
+    <div class="space-y-2">
+      <h1 class="text-2xl font-semibold tracking-tight text-white">Log in</h1>
+      <p class="text-sm text-gray-400">Access your Simplectl workspace with your credentials.</p>
+    </div>
+    {% if form.errors %}
+      {% include "components/error_alert.html" with message="Invalid username or password." %}
+    {% endif %}
+    <form method="post" action="{% url 'login' %}" class="mt-6 space-y-4" data-testid="login-form">
+      {% csrf_token %}
+      <div>
+        <label for="id_username" class="block text-sm font-medium text-gray-300">Username</label>
+        <input type="text"
+               name="username"
+               id="id_username"
+               autocomplete="username"
+               required
+               class="mt-2 w-1/2 rounded-lg border border-white/10 bg-white/10 px-3 py-2 text-sm text-gray-200 shadow-inner focus:border-green-500 focus:outline-none focus:ring-2 focus:ring-green-500/50">
+      </div>
+      <div>
+        <label for="id_password" class="block text-sm font-medium text-gray-300">Password</label>
+        <input type="password"
+               name="password"
+               id="id_password"
+               autocomplete="current-password"
+               required
+               class="mt-2 w-1/2 rounded-lg border border-white/10 bg-white/10 px-3 py-2 text-sm text-gray-200 shadow-inner focus:border-green-500 focus:outline-none focus:ring-2 focus:ring-green-500/50">
+      </div>
+      <div class="flex flex-wrap justify-end gap-3 pt-2">
+        <a href="{% url 'landing' %}"
+           class="inline-flex items-center rounded-lg border border-white/10 bg-white/10 px-4 py-2 text-sm font-semibold text-gray-200 transition hover:bg-white/20 focus:outline-none focus-visible:ring-2 focus-visible:ring-gray-400/60"
+           data-testid="login-cancel-link">
+          Cancel
+        </a>
+        <button type="submit"
+                class="inline-flex items-center rounded-lg border border-white/10 bg-green-600/20 px-4 py-2 text-sm font-semibold text-green-200 transition hover:bg-green-600/30 focus:outline-none focus-visible:ring-2 focus-visible:ring-green-500/60"
+                data-testid="login-submit-button">
+          Log in
+        </button>
+      </div>
+    </form>
+    <p class="mt-6 text-sm text-gray-400">
+      Need an account?
+      <a href="{% url 'signup' %}" class="font-medium text-green-200 hover:text-green-100" data-testid="login-signup-link">Sign up here</a>.
+    </p>
+  </section>
+</div>
+{% endblock %}

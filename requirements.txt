@@ -1,0 +1,12 @@
+django-htmlmin==0.11.0
+django==5.1.14
+django-allauth==0.63.6
+fabric==3.2.2
+gunicorn==23.0.0
+openai==1.47.0
+pyjwt==2.9.0
+prometheus-client==0.20.0
+requests==2.32.4
+tiktoken==0.7.0
+zstandard==0.23.0
+qrcode[pil]==7.4.2

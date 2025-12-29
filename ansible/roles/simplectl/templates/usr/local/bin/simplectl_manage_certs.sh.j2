@@ -1,0 +1,45 @@
+# Path: ansible/roles/simplectl/templates/usr/local/bin/simplectl_manage_certs.sh.j2
+# Description: Manage Let's Encrypt certificates and reload nginx after issuance/renewal.
+#!/usr/bin/env bash
+set -euo pipefail
+
+WEBROOT="{{ simplectl_letsencrypt_www_path }}"
+DOMAIN="{{ simplectl_nginx_server_name }}"
+INCLUDE_WWW="{{ 'true' if simplectl_certbot_include_www else 'false' }}"
+EMAIL="{{ simplectl_certbot_email }}"
+STAGING="{{ 'true' if simplectl_certbot_staging else 'false' }}"
+NGINX_CONTAINER="{{ simplectl_nginx_container_name }}"
+
+restart_nginx_container() {
+  if docker container inspect "${NGINX_CONTAINER}" >/dev/null 2>&1; then
+    docker container restart "${NGINX_CONTAINER}"
+  fi
+}
+
+build_domain_args() {
+  local args=()
+  args+=(-d "${DOMAIN}")
+  if [[ "${INCLUDE_WWW}" == "true" ]]; then
+    args+=(-d "www.${DOMAIN}")
+  fi
+  printf "%s\n" "${args[@]}"
+}
+
+main() {
+  local domain_args
+  IFS=$'\n' read -r -d '' -a domain_args < <(build_domain_args && printf '\0')
+
+  certbot certonly \
+    --non-interactive \
+    --agree-tos \
+    --email "${EMAIL}" \
+    --webroot \
+    -w "${WEBROOT}" \
+    --keep-until-expiring \
+    "${domain_args[@]}" \
+    $([[ "${STAGING}" == "true" ]] && printf %s "--staging")
+
+  restart_nginx_container
+}
+
+main "$@"

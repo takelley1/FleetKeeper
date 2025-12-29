@@ -1,0 +1,206 @@
+{# Path: simplectl/simplectl_server/templates/landing.html #}
+{# Description: Marketing landing page with Simplectl overview and CTAs. #}
+{% extends "base.html" %}
+
+{% block title %}Welcome{% endblock %}
+
+{% block navbar %}
+  {% if user.is_authenticated %}
+    {% include "components/auth_nav.html" %}
+  {% else %}
+    {% include "components/marketing_nav.html" with active_page="landing" %}
+  {% endif %}
+{% endblock %}
+
+{% block content %}
+<section class="relative overflow-hidden">
+  <div aria-hidden="true" class="pointer-events-none absolute inset-0 bg-gradient-to-b from-green-700/20 via-transparent to-transparent"></div>
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 sm:py-24">
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+      <div>
+        <p class="mb-4 inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/10 px-4 py-1 text-xs font-semibold uppercase tracking-wide text-green-200 shadow">
+          Server management, simplified
+        </p>
+        <h1 class="text-4xl sm:text-5xl font-extrabold tracking-tight text-white">
+          Manage your servers with confidence and a minimal control plane.
+        </h1>
+        <p class="mt-5 text-lg text-gray-300">
+          Simplectl is a lightweight control plane plus a tiny agent. Enroll hosts with a token,
+          collect metrics, run commands, and apply package updates without a giant stack.
+        </p>
+
+        <div class="mt-8 flex flex-col sm:flex-row gap-3">
+          {% if user.is_authenticated %}
+            <a href="{% url 'home' %}"
+               class="inline-flex items-center justify-center rounded-lg border border-white/10 bg-green-600/20 px-5 py-3 text-sm font-semibold text-green-200 transition hover:bg-green-600/30 focus:outline-none focus-visible:ring-2 focus-visible:ring-green-500/60"
+               data-testid="landing-cta-primary">
+              Open dashboard
+            </a>
+            <a href="#how-it-works"
+               class="inline-flex items-center justify-center rounded-lg border border-white/10 bg-white/10 px-5 py-3 text-sm font-semibold text-gray-200 transition hover:bg-white/20 focus:outline-none focus-visible:ring-2 focus-visible:ring-gray-400/60"
+               data-testid="landing-cta-secondary">
+              How it works
+            </a>
+          {% else %}
+            <a href="{% url 'signup' %}"
+               class="inline-flex items-center justify-center rounded-lg border border-white/10 bg-green-600/20 px-5 py-3 text-sm font-semibold text-green-200 transition hover:bg-green-600/30 focus:outline-none focus-visible:ring-2 focus-visible:ring-green-500/60"
+               data-testid="landing-cta-primary">
+              Get started free
+            </a>
+            <a href="#how-it-works"
+               class="inline-flex items-center justify-center rounded-lg border border-white/10 bg-white/10 px-5 py-3 text-sm font-semibold text-gray-200 transition hover:bg-white/20 focus:outline-none focus-visible:ring-2 focus-visible:ring-gray-400/60"
+               data-testid="landing-cta-secondary">
+              See the flow
+            </a>
+          {% endif %}
+        </div>
+
+        <p class="mt-4 text-sm text-gray-400">
+          Outbound-only agents, token enrollment, and signed commands keep hosts secure.
+        </p>
+      </div>
+
+      <div class="relative">
+        <div class="rounded-2xl border border-white/10 bg-gray-900/70 p-6 shadow-2xl backdrop-blur">
+          <div class="flex items-center justify-between border-b border-white/10 pb-4">
+            <span class="text-xs font-semibold uppercase tracking-wide text-gray-300">Live host snapshot</span>
+            <span class="text-[11px] font-medium text-green-200">18 hosts online</span>
+          </div>
+          <div class="mt-4 space-y-2 text-xs text-gray-200">
+            <div class="flex items-center justify-between">
+              <span>api-01</span>
+              <span class="text-green-300">Healthy</span>
+            </div>
+            <div class="flex items-center justify-between">
+              <span>edge-07</span>
+              <span class="text-yellow-300">Degraded</span>
+            </div>
+            <div class="flex items-center justify-between">
+              <span>db-02</span>
+              <span class="text-green-300">Healthy</span>
+            </div>
+            <div class="flex items-center justify-between">
+              <span>worker-14</span>
+              <span class="text-red-300">Offline</span>
+            </div>
+          </div>
+        </div>
+        <div class="pointer-events-none absolute -inset-6 -z-10 rounded-3xl bg-green-600/15 blur-2xl"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="features" class="py-16 sm:py-20 border-t border-white/10">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <h2 class="text-2xl sm:text-3xl font-bold text-white">Host essentials, built in</h2>
+    <p class="mt-2 text-gray-300">
+      The core workflows you need for server management without the heavy overhead.
+    </p>
+
+    <div class="mt-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+      <div class="rounded-xl border border-white/10 bg-white/5 p-6 shadow">
+        <h3 class="text-lg font-semibold text-white">Agent enrollment</h3>
+        <p class="mt-2 text-sm text-gray-300">
+          One enrollment token per account, outbound-only agents, zero inbound ports.
+        </p>
+      </div>
+      <div class="rounded-xl border border-white/10 bg-white/5 p-6 shadow">
+        <h3 class="text-lg font-semibold text-white">Metrics snapshots</h3>
+        <p class="mt-2 text-sm text-gray-300">
+          Track CPU, memory, disk, load, and service health with a lightweight time series store.
+        </p>
+      </div>
+      <div class="rounded-xl border border-white/10 bg-white/5 p-6 shadow">
+        <h3 class="text-lg font-semibold text-white">Command runs</h3>
+        <p class="mt-2 text-sm text-gray-300">
+          Dispatch signed commands and collect logs and evidence from each host.
+        </p>
+      </div>
+      <div class="rounded-xl border border-white/10 bg-white/5 p-6 shadow">
+        <h3 class="text-lg font-semibold text-white">Package updates</h3>
+        <p class="mt-2 text-sm text-gray-300">
+          Apply full updates or security-only patches without SSHing into the box.
+        </p>
+      </div>
+      <div class="rounded-xl border border-white/10 bg-white/5 p-6 shadow">
+        <h3 class="text-lg font-semibold text-white">Lightweight audit log</h3>
+        <p class="mt-2 text-sm text-gray-300">
+          Track what ran, when it ran, and why it failed without extra tooling.
+        </p>
+      </div>
+      <div class="rounded-xl border border-white/10 bg-white/5 p-6 shadow">
+        <h3 class="text-lg font-semibold text-white">Audit trail</h3>
+        <p class="mt-2 text-sm text-gray-300">
+          Every enrollment and command run is logged for traceability.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="how-it-works" class="py-16 sm:py-20 border-t border-white/10 bg-white/5">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-center">
+      <div>
+        <h2 class="text-2xl sm:text-3xl font-bold text-white">How it works</h2>
+        <ol class="mt-6 space-y-3 text-gray-300">
+          <li class="flex gap-3">
+            <span class="text-green-300 font-semibold">1.</span>
+            <span>Copy your enrollment token from the account page.</span>
+          </li>
+          <li class="flex gap-3">
+            <span class="text-green-300 font-semibold">2.</span>
+            <span>Install the agent via the one-line curl script.</span>
+          </li>
+          <li class="flex gap-3">
+            <span class="text-green-300 font-semibold">3.</span>
+            <span>Watch heartbeats and metrics stream into the control plane.</span>
+          </li>
+          <li class="flex gap-3">
+            <span class="text-green-300 font-semibold">4.</span>
+            <span>Run commands or apply package updates instantly.</span>
+          </li>
+        </ol>
+      </div>
+      <div class="rounded-2xl border border-white/10 bg-gray-900/70 p-6 shadow-lg">
+        <p class="text-xs uppercase text-gray-400">Example install</p>
+        <pre class="mt-3 text-xs text-green-200 bg-gray-900/70 p-4 rounded-lg overflow-auto">curl https://simplectl.io/install.sh | bash "YOUR_TOKEN"</pre>
+        <p class="mt-3 text-xs text-gray-400">Installs the agent, config, and systemd unit.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="security" class="py-16 sm:py-20 border-t border-white/10">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <h2 class="text-2xl sm:text-3xl font-bold text-white">Security model</h2>
+    <div class="mt-6 grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div class="rounded-xl border border-white/10 bg-white/5 p-6 shadow">
+        <h3 class="text-lg font-semibold text-white">Outbound-only agents</h3>
+        <p class="mt-2 text-sm text-gray-300">
+          Agents initiate all connections so you never need to open inbound firewall ports.
+        </p>
+      </div>
+      <div class="rounded-xl border border-white/10 bg-white/5 p-6 shadow">
+        <h3 class="text-lg font-semibold text-white">Signed command specs</h3>
+        <p class="mt-2 text-sm text-gray-300">
+          Every action payload is signed so agents verify instructions before applying.
+        </p>
+      </div>
+      <div class="rounded-xl border border-white/10 bg-white/5 p-6 shadow">
+        <h3 class="text-lg font-semibold text-white">Least privilege</h3>
+        <p class="mt-2 text-sm text-gray-300">
+          Agents run unprivileged by default and elevate only for controlled actions.
+        </p>
+      </div>
+      <div class="rounded-xl border border-white/10 bg-white/5 p-6 shadow">
+        <h3 class="text-lg font-semibold text-white">Audit visibility</h3>
+        <p class="mt-2 text-sm text-gray-300">
+          Every enrollment and command completion is recorded.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
